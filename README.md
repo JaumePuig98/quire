@@ -16,6 +16,7 @@ Get the installer from the [**Releases**](../../releases/latest) page:
 
 * **`Quire-Setup-x.y.z.exe`**: the normal installer. Works on every Windows PC, Intel/AMD or ARM (such as a Surface Pro X).
 * **`Quire-x.y.z-x86_64.AppImage`** (Linux, new, 64-bit only): make it executable with `chmod +x` and run it.
+* **`Quire-x.y.z.apk`** (Android, new): see [Quire on Android](#quire-on-android) below.
 * **`Quire-Portable-x.y.z-x64.exe`** (or `-arm64.exe`): runs without installing, from a USB stick for example. It does not update itself.
 
 **Windows will warn you the first time.** Quire is not code-signed (a signing certificate costs money and is not worth it for a small free project), so Windows SmartScreen shows "Windows protected your PC". Click **More info**, then **Run anyway**. The warning is about the missing signature, not about anything found in the file.
@@ -106,6 +107,16 @@ Markdown shortcuts work while you type: `# ` at the start of a line makes a head
 **Pasting** keeps bold, italic, underline, headings and quotes and drops everything else. Use Ctrl+Shift+V for plain text.
 
 ![Spacing settings](docs/settings.png)
+
+## Quire on Android
+
+Download `Quire-x.y.z.apk` from the Releases page on your phone and open it. Android asks once to allow installing from your browser ("install unknown apps"); allow it. There is no iPhone version: Apple only allows apps from its paid store.
+
+* **Files stay where they are.** Open and Save use Android's own file picker, so a book in Google Drive, OneDrive or Dropbox is opened and saved in place, with no download and upload. Open any file type: `.draft`, `.md` and `.txt` work, and "Open with Quire" appears in your file manager. Quire saves when you leave the app, and checks for outside changes when you come back.
+* **Writing.** The line you are writing stays at one height while the text above scrolls up and fades. Tap the top edge of the screen for the menu (Chapters, Open, Save, Mode, More). The formatting strip sits above the keyboard and uses the buttons you chose in Settings.
+* **Updates.** Quire checks the Releases page when it starts and every few hours. When a new version is there, Settings, About offers to download and install it. Android asks you to confirm the install. Updates only work between APKs from this project, which are all signed with the same key.
+* **Not on the phone yet:** PDF export, Word-copy compare and merge, opening `.docx` files, Listen mode and the desktop window options. History, Notebook, Read mode, and export to Word, EPUB, Markdown and plain text are there.
+* **Cloud files and saving.** Drive and OneDrive sync in the background, so a change made on another device can take a moment to appear. If the file changed while you were writing, Quire asks what to keep before it overwrites anything.
 
 ## Your files
 

@@ -781,7 +781,7 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       ok(await page.evaluate(() => getComputedStyle(document.querySelector('#fmtbar .hint')).display === 'none'), 'the shortcut hints can be turned off');
       await page.check('[data-pref=fmtHints]');
       for (const id of ['bold', 'italic', 'underline']) await page.uncheck('[data-fmt=' + id + ']');
-      ok(await page.evaluate(() => { const seps = [...document.querySelectorAll('#fmtbar .sep')]; return seps[0].hidden && !seps[1].hidden; }), 'a divider with nothing before it is hidden');
+      ok(await page.evaluate(() => { const seps = [...document.querySelectorAll('#fmtbar .sep:not(.touchonly)')]; return seps[0].hidden && !seps[1].hidden; }), 'a divider with nothing before it is hidden');
       for (const id of ['h1', 'h2', 'break', 'note']) await page.uncheck('[data-fmt=' + id + ']');
       ok(await page.evaluate(() => document.querySelector('#fmtdock').hidden), 'with every button hidden the bar goes away');
       await page.keyboard.press('Escape');

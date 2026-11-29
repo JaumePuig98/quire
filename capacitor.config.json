@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.jaumepuig98.quire",
+  "appName": "Quire",
+  "webDir": "www",
+  "backgroundColor": "#f4f0e8",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

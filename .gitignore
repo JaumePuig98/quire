@@ -9,3 +9,9 @@ Claude outputs/
 
 # local notes
 DEVELOPER-GUIDE.md
+
+# Android: generated web copy, signing keys (never commit these)
+www/
+keys/
+*.jks
+*.keystore

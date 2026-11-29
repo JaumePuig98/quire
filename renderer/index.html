@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
 <title>Quire</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="touch.css">
 </head>
 <body data-font="serif">
 
@@ -24,11 +26,11 @@
   <button type="button" id="btnChapters" title="Chapters (Ctrl+Shift+O)">Chapters</button>
   <button type="button" id="btnEntry" title="New entry (Ctrl+Shift+E)" hidden>New entry</button>
   <span class="sep"></span>
-  <button type="button" id="btnNew" title="New (Ctrl+N)">New</button>
+  <button type="button" id="btnNew" class="xtra" title="New (Ctrl+N)">New</button>
   <button type="button" id="btnOpen" title="Open (Ctrl+O)">Open</button>
   <button type="button" id="btnSave" title="Save (Ctrl+S). Save as: Ctrl+Shift+S">Save</button>
-  <button type="button" id="btnExport" title="Export (Ctrl+E)">Export</button>
-  <button type="button" id="btnVersions" title="Earlier versions">History</button>
+  <button type="button" id="btnExport" class="xtra" title="Export (Ctrl+E)">Export</button>
+  <button type="button" id="btnVersions" class="xtra" title="Earlier versions">History</button>
   <span class="grow"></span>
   <div id="modeWrap">
     <button type="button" id="btnMode" aria-haspopup="menu" aria-expanded="false" title="Writing, review or reading mode">Mode</button>
@@ -38,7 +40,9 @@
       <button type="button" role="menuitemradio" data-mode="read" aria-checked="false" title="Read-only">Read</button>
     </div>
   </div>
-  <button type="button" id="btnSettings" title="Settings (Ctrl+,)">Settings</button>
+  <button type="button" id="btnMore" class="touchonly" aria-expanded="false" title="More">More</button>
+  <button type="button" id="btnFind" class="touchonly xtra" title="Find and replace">Find</button>
+  <button type="button" id="btnSettings" class="xtra" title="Settings (Ctrl+,)">Settings</button>
   <button type="button" id="btnFull" title="Full screen (F11)">Full screen</button>
   <button type="button" id="btnClose" title="Close the app (Alt+F4)">Close</button>
 </header>
@@ -46,6 +50,9 @@
 <!-- Formatting bar: visible by default; the small button next to it hides it -->
 <div id="fmtdock">
 <aside id="fmtbar" aria-label="Formatting">
+  <button type="button" id="tUndo" class="touchonly" aria-label="Undo" title="Undo">&#8630;</button>
+  <button type="button" id="tRedo" class="touchonly" aria-label="Redo" title="Redo">&#8631;</button>
+  <span class="sep touchonly"></span>
   <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b><span class="hint">Ctrl+B</span></button>
   <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i><span class="hint">Ctrl+I</span></button>
   <button type="button" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u><span class="hint">Ctrl+U</span></button>
@@ -323,5 +330,6 @@
 <script src="../shared/merge.js"></script>
 <script src="filebrowser.js"></script>
 <script src="app.js"></script>
+<script src="touch.js"></script>
 </body>
 </html>

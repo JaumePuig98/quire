@@ -1,0 +1,95 @@
+/* Phone layout. Everything here applies only inside the Android app (body.touch); the desktop never sees it. */
+body.touch{
+  --sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));
+  --sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+html:has(body.touch){overscroll-behavior:none}
+body.touch .touchonly{display:inline-flex}
+body.touch #fmtbar .sep.touchonly{display:block}
+body.touch .chrome,body.touch .chrome *{-webkit-user-select:none;user-select:none}
+
+/* the page follows the visible area (the keyboard takes the bottom part) */
+body.touch #scroller{inset:0 0 auto 0;height:var(--vvh,100%)}
+body.touch #page{width:calc(100vw - 30px)}
+body.touch body{height:var(--vvh,100%)}
+
+/* top bar: five big buttons, a second row behind More, shown by tapping the top edge */
+body.touch #topbar{
+  top:0;left:0;right:0;width:auto;transform:none;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+  padding:calc(var(--sat) + 6px) 8px 8px;border-radius:0 0 16px 16px;border-width:0 0 1px;
+  background:rgb(var(--panel)/.97);box-shadow:0 8px 24px rgb(0 0 0/.14);
+}
+body.touch #topbar .sep,body.touch #topbar .grow,body.touch #btnFull,body.touch #btnClose{display:none}
+body.touch #topbar button{min-height:44px;justify-content:center;padding:0 4px;font-size:15px}
+body.touch #modeWrap{display:flex}
+body.touch #btnMode{width:100%}
+body.touch #modeMenu{left:auto;right:0;transform:none}
+body.touch:not(.moreOpen) #topbar .xtra,
+body.touch:not(.moreOpen) #topbar:has(#btnEntry:not([hidden])) #btnOpen{display:none}
+body.touch.moreOpen #topbar .xtra{display:flex}
+body.touch #btnMore[aria-expanded=true]{background:rgb(var(--ink)/.1)}
+
+/* formatting strip: sits right above the keyboard, scrolls sideways */
+body.touch #fmtdock{left:0;right:0;transform:none;bottom:var(--kb,0px);max-width:none;gap:0;padding:0}
+body.touch:not(.kb) #fmtdock{display:none}
+body.touch #fmtbar{
+  flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:2px;
+  border-radius:0;border-width:1px 0 0;padding:4px 6px calc(var(--kb,0px) ? 4px : 4px);
+  scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;
+}
+body.touch #fmtbar::-webkit-scrollbar{display:none}
+body.touch #fmtbar button{min-width:44px;min-height:42px;padding:0 12px;font-size:15px}
+body.touch #fmtbar .hint,body.touch #fmtToggle{display:none}
+body.touch #fmtbar .sep{align-self:center;height:22px}
+
+/* status line: out of the way of the keyboard strip */
+body.touch #status,body.touch #saveState{bottom:calc(var(--sab) + 10px)}
+body.touch #status{left:14px;max-width:46vw}
+body.touch #saveState{right:14px}
+body.touch.kb #status,body.touch.kb #saveState{display:none}
+body.touch #readbar{bottom:calc(var(--sab) + 12px);max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:center}
+body.touch #toast{bottom:calc(var(--kb,0px) + 64px)}
+
+/* chapter menu and notebook: panels that cover the page */
+body.touch #outline{width:min(88vw,360px);padding-top:calc(14px + var(--sat));padding-bottom:calc(14px + var(--sab))}
+body.touch #outline button,body.touch #notebook button{min-height:40px}
+body.touch #chapterList input{min-height:40px;font-size:16px}
+body.touch #chapterList .ch-tools{flex-wrap:wrap;gap:4px}
+body.touch #chapterList .ch-tools button{min-width:42px;min-height:40px}
+body.touch #chapterList .wc{min-height:40px}
+body.touch #notebook{inset:0;width:auto;border-radius:0;padding:calc(14px + var(--sat)) 14px calc(14px + var(--sab))}
+body.touch #notebook input,body.touch #notebook textarea{font-size:16px}
+body.touch #docTitle,body.touch #docSubtitle,body.touch #docAuthor,body.touch #docExtra{font-size:16px;min-height:40px}
+
+/* find, export, versions, dialogs */
+body.touch #findbar{left:8px;right:8px;width:auto;max-width:none;top:calc(var(--sat) + 8px)}
+body.touch #findbar button{min-height:40px}
+body.touch #findbar input[type=text]{font-size:16px;min-height:40px}
+body.touch .modal-box,body.touch .modal-box.cmp,body.touch .modal-box.tpl{width:min(440px,calc(100vw - 24px));max-height:calc(var(--vvh,100vh) - 24px)}
+body.touch .modal-box button{min-height:44px}
+body.touch #exportMenu button{min-height:44px}
+body.touch #exportMenu .xrow select{height:40px;font-size:16px}
+body.touch .popover{left:8px;right:8px;width:auto;max-width:none}
+
+/* settings: the whole screen, sections as tabs along the top */
+body.touch #settings{align-items:stretch}
+body.touch .st-box{width:100vw;height:var(--vvh,100vh);border-radius:0;border-width:0;padding:calc(var(--sat) + 10px) 12px calc(var(--sab) + 8px)}
+body.touch .st-body{flex-direction:column;gap:8px}
+body.touch .st-nav{width:auto;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;scrollbar-width:none}
+body.touch .st-nav button{flex:none;height:40px;padding:0 14px;white-space:nowrap;border-radius:20px}
+body.touch #settings .row,body.touch #settings .check{min-height:46px}
+body.touch #settings select,body.touch #settings input[type=number],body.touch #settings input[type=text],body.touch #settings input[type=date]{min-height:40px;font-size:16px}
+body.touch #settings .row.slider>span:first-child{flex:0 0 96px}
+body.touch #settings input[type=range]{min-height:36px}
+
+/* the in-app file browser is not used on a phone (Android's own picker opens instead) */
+body.touch #fileDlg{display:none}
+
+/* things the phone version does not have */
+body.touch [data-format=pdf],body.touch .row:has(#spellA),body.touch .row:has(#spellB),body.touch label.check:has([data-pref=companion]),body.touch #diagBtn{display:none}
+body.touch #topbar>*{order:1}
+body.touch #topbar>.xtra{order:2}
+body.touch .st-keys{display:none}

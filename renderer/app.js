@@ -12,6 +12,8 @@
   document.execCommand('defaultParagraphSeparator', false, 'p');
 
   /* ============================ state ============================ */
+  const touchUI = document.body.classList.contains('touch'); // the phone layout: no sliding line, no hover menus, a keyboard on screen
+  const viewH = () => (window.visualViewport ? visualViewport.height : innerHeight);
   const init = window.api.init();
   let prefs = init.prefs;
   const appVersion = init.version || '';
@@ -60,7 +62,7 @@
     welcomed = true;
     if (prefs.introSeen === false) { // first install only: one quiet pointer to the settings, never again
       savePrefs({ introSeen: true, lastVersion: appVersion });
-      toast('Welcome to Quire. When you have a minute, open Settings (Ctrl+,) and set it up the way you like to write.', 9000);
+      toast(touchUI ? 'Welcome to Quire. Tap the top of the screen, then More and Settings, to set it up the way you like to write.' : 'Welcome to Quire. When you have a minute, open Settings (Ctrl+,) and set it up the way you like to write.', 9000);
       return;
     }
     if (appVersion && prefs.lastVersion !== appVersion) { // after an update: the release note, once
@@ -124,11 +126,12 @@
     const bar = $('#fmtbar'); if (!bar) return;
     let shown = 0, seen = false, pending = null;
     [...bar.children].forEach((el) => {
+      if (el.classList.contains('touchonly')) return; // undo and redo on the phone: not a choice the person makes
       if (el.classList.contains('sep')) { el.hidden = true; pending = el; return; }
       el.hidden = hide.includes(el.dataset.cmd) || (/^h[34]$/.test(el.dataset.cmd) && +el.dataset.cmd[1] > headingDepth());
       if (!el.hidden) { shown++; if (seen && pending) pending.hidden = false; seen = true; pending = null; } // a divider only between two groups that are showing
     });
-    $('#fmtdock').hidden = shown === 0;
+    $('#fmtdock').hidden = shown === 0 && !touchUI;
     $$('#fmtItems input').forEach((i) => { i.checked = !hide.includes(i.dataset.fmt); i.closest('label').hidden = /^h[34]$/.test(i.dataset.fmt) && +i.dataset.fmt[1] > headingDepth(); });
   }
   function applyPrefs() {
@@ -1150,7 +1153,7 @@
     raf = 0;
     const focused = !reading && document.activeElement === editor;
     const canFollow = follow && focused;
-    const mode = review ? 'off' : prefs.centerMode || 'soft';
+    const mode = review || touchUI ? 'off' : prefs.centerMode || 'soft'; // a phone keeps the line still: the text scrolls up under it
     // Only new text slides: the caret must be at the end of its paragraph and you must be typing, not just moving around.
     if (!focused || mode === 'off' || !atWritingEnd()) setLive(null);
     else if (canFollow && typedKick) setLive(currentBlock());
@@ -1161,7 +1164,7 @@
     let more = false;
 
     if (canFollow && prefs.typewriter && !review) {
-      const anchorY = innerHeight * prefs.anchor / 100;
+      const anchorY = viewH() * prefs.anchor / 100;
       const max = scroller.scrollHeight - scroller.clientHeight;
       const target = Math.max(0, Math.min(max, scroller.scrollTop + mid - anchorY));
       const d = target - scroller.scrollTop;
@@ -1452,7 +1455,7 @@
     const existing = noteAtCaret();
     if (existing) { openNotePop(existing.dataset.note, existing); return; }
     const sel = getSelection();
-    if (!sel.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode)) { toast('Select some text first, then press Ctrl+Alt+M'); return; }
+    if (!sel.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode)) { toast(touchUI ? 'Select some text first, then tap the note button' : 'Select some text first, then press Ctrl+Alt+M'); return; }
     const id = D.uid();
     if (!wrapSelectionAsNote(id)) { toast('That passage already has a note'); return; }
     doc.notes[id] = { text: '', created: D.now() };
@@ -2100,7 +2103,7 @@
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
     }
     const rect = h.getBoundingClientRect();
-    scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + rect.top - innerHeight * (prefs.anchor || 68) / 100 * 0.6), behavior: 'smooth' });
+    scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + rect.top - viewH() * (prefs.anchor || 68) / 100 * 0.6), behavior: 'smooth' });
     kick(true);
   }
   function updateBookTotal() {
@@ -2615,6 +2618,7 @@
   // The pointer hides while you type and comes back when you move it.
   let ptrX = -1, ptrY = -1;
   document.addEventListener('mousemove', (e) => {
+    if (touchUI) return; // a tap also sends mouse events: on a phone the menu comes from the top edge
     if (Math.abs(e.clientX - ptrX) + Math.abs(e.clientY - ptrY) >= 4) document.body.classList.remove('ptrhide');
     ptrX = e.clientX; ptrY = e.clientY;
     showChrome();
@@ -2696,11 +2700,9 @@
     else { b.classList.remove('cite'); b.classList.toggle('sbreak', b.tagName === 'P' && /^\s*(\*\s*){3}$/.test(b.textContent)); }
   }
   // Enter inside a quote starts another quote line. Enter on an empty line, or after the author line, leaves the quote.
-  editor.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || reading) return;
+  function enterInQuote() {
     const b = currentBlock();
-    if (!b || b.tagName !== 'BLOCKQUOTE' || !getSelection().isCollapsed) return;
-    e.preventDefault();
+    if (!b || b.tagName !== 'BLOCKQUOTE' || !getSelection().isCollapsed) return false;
     if (!b.textContent.trim() || b.classList.contains('cite')) {
       document.execCommand('insertParagraph');
       const nb = currentBlock();
@@ -2713,6 +2715,11 @@
     const nb = currentBlock();
     if (nb) nb.classList.remove('cite');
     afterEdit();
+    return true;
+  }
+  editor.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || reading) return;
+    if (enterInQuote()) e.preventDefault();
   });
   // In a poem Tab indents the line (spaces are kept in the text and in every export) and Shift+Tab takes the indent back.
   editor.addEventListener('keydown', (e) => {
@@ -2736,12 +2743,10 @@
     // the caret sits on a line with nothing on it: right after a line break, with nothing but line breaks after it
     return /\n$/.test(text(before.cloneContents())) && text(after.cloneContents()).replace(/\n/g, '') === '';
   }
-  editor.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || reading) return;
+  function enterInPoem() {
     const b = currentBlock();
-    if (!b || b.tagName !== 'P' || !b.classList.contains('poem') || !getSelection().isCollapsed) return;
-    e.preventDefault();
-    if (!b.textContent.trim()) { b.classList.remove('poem'); afterEdit(); return; }
+    if (!b || b.tagName !== 'P' || !b.classList.contains('poem') || !getSelection().isCollapsed) return false;
+    if (!b.textContent.trim()) { b.classList.remove('poem'); afterEdit(); return true; }
     if (onEmptyPoemLine(b)) {
       document.execCommand('delete'); // takes back the empty line, then a new block starts the next stanza
       document.execCommand('insertParagraph');
@@ -2749,6 +2754,16 @@
       if (nb) nb.classList.add('poem');
     } else document.execCommand('insertLineBreak');
     afterEdit();
+    return true;
+  }
+  editor.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || reading) return;
+    if (enterInPoem()) e.preventDefault();
+  });
+  // Soft keyboards often send no usable key for Enter: the same rules run from the input event.
+  editor.addEventListener('beforeinput', (e) => {
+    if (e.inputType !== 'insertParagraph' || reading || e.isComposing) return;
+    if (enterInQuote() || enterInPoem()) e.preventDefault();
   });
   /* ---- Markdown shortcuts while typing ---- */
   // '# ' / '## ' / '> ' at the start of a line make a heading / sub-heading / quote.
@@ -2843,6 +2858,7 @@
       if (e.data === ' ') markdownBlock();
       else if (e.data === '*' || e.data === '_') markdownInline(e.data);
     }
+    if (touchUI && !reading) { hideChrome(); document.body.classList.add('typing'); }
     refreshCite();
     scheduleHistory();
     if (!editor.firstChild || editor.innerHTML === '<br>') { editor.innerHTML = '<p><br></p>'; placeCaretAtEnd(); }
@@ -2956,6 +2972,7 @@
   editor.addEventListener('blur', () => { if (!anyPanelOpen()) autosaveSoon(); });
   let blurTimer; function autosaveSoon() { clearTimeout(blurTimer); if (dirty) blurTimer = setTimeout(autosave, 400); }
   window.addEventListener('resize', () => { kick(true); layoutMarks(); if (reading) layoutGutter(); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { kick(true); });
 
   // Buttons
   $('#btnChapters').addEventListener('click', () => toggle('#outline'));
@@ -3002,9 +3019,9 @@
     } catch (e) { /* the list is optional */ }
   }
   loadSpellLangs();
-  window.api.onUpdateReady((v) => toast('Version ' + (v || '') + ' is ready. It installs when you close Quire.'));
+  window.api.onUpdateReady((v) => toast(touchUI ? 'Quire ' + (v || '') + ' is available. Settings, About has the Install button.' : 'Version ' + (v || '') + ' is ready. It installs when you close Quire.'));
   // Settings, About: the version, whether this copy updates itself, and a button to check now
-  const KIND_TEXT = { installed: 'installed version', portable: 'portable version', dev: 'development run' };
+  const KIND_TEXT = { installed: 'installed version', portable: 'portable version', dev: 'development run', android: 'Android version' };
   function showUpdate(st, kind) {
     const el = $('#updateStatus'), chk = $('#updateCheck'), inst = $('#updateInstall');
     if (!el) return;
@@ -3014,14 +3031,17 @@
     else if (k === 'dev') t = 'Updates are off while running from source.';
     else if (st.status === 'checking') t = 'Checking for updates\u2026';
     else if (st.status === 'downloading') t = 'Downloading version ' + (st.version || '') + (st.percent ? ' (' + st.percent + '%)' : '') + '\u2026';
-    else if (st.status === 'ready') t = 'Version ' + (st.version || '') + ' is ready. It installs when you close Quire, or restart now.';
+    else if (st.status === 'ready') t = k === 'android' ? 'Version ' + (st.version || '') + ' is downloaded. Tap Install to update.' : 'Version ' + (st.version || '') + ' is ready. It installs when you close Quire, or restart now.';
+    else if (st.status === 'available') t = 'Version ' + (st.version || '') + ' is available.';
+    else if (st.status === 'needsPermission') t = 'Allow Quire to install updates in the settings that open, then come back and tap Install again.';
     else if (st.status === 'current') t = 'You are up to date' + (st.checked ? ' (checked ' + new Date(st.checked).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '') + '.';
     else if (st.status === 'error') t = 'Could not check for updates' + (st.message ? ' (' + st.message + ')' : '') + '. Quire works offline and tries again later. You can also get the newest version from the link below.';
     else t = 'Quire checks when it starts and every few hours while it is open.';
     el.textContent = t;
-    const canCheck = k === 'installed';
+    const canCheck = k === 'installed' || k === 'android';
     chk.hidden = !canCheck; chk.disabled = st.status === 'checking' || st.status === 'downloading' || st.status === 'ready';
-    inst.hidden = !(canCheck && st.status === 'ready');
+    inst.hidden = !(canCheck && (st.status === 'ready' || (k === 'android' && (st.status === 'available' || st.status === 'needsPermission'))));
+    inst.textContent = k === 'android' ? (st.status === 'ready' ? 'Install' : 'Download and install') : 'Restart and install';
   }
   let aboutKind = 'installed';
   window.api.appInfo().then((i) => {
@@ -3215,5 +3235,5 @@
   kick(true);
 
   // exposed for tests
-  window.__app = { paceInfo, renderDayGrid, logDay, whatsNew: window.WhatsNew, appVersion, welcome, jumpPlaceholder, placeholderCount, startSprint, get sprint() { return sprint; }, loadDoc, resumeSave, nameHintUpdate, get nameTip() { return nameTip; }, checkCompanion, cheer, openCompare, openResult, savePrefs, get doc() { return doc; }, syncFromDom, snapshotDoc, domToBlocks, blocksToHtml, setReading, setMode, addChapter, selectChapter, loadDoc, get cur() { return cur; } };
+  window.__app = { get dirty() { return dirty; }, autosave, paceInfo, renderDayGrid, logDay, whatsNew: window.WhatsNew, appVersion, welcome, jumpPlaceholder, placeholderCount, startSprint, get sprint() { return sprint; }, loadDoc, resumeSave, nameHintUpdate, get nameTip() { return nameTip; }, checkCompanion, cheer, openCompare, openResult, savePrefs, get doc() { return doc; }, syncFromDom, snapshotDoc, domToBlocks, blocksToHtml, setReading, setMode, addChapter, selectChapter, loadDoc, get cur() { return cur; } };
 })();

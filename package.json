@@ -1,11 +1,11 @@
 {
   "name": "quire",
   "productName": "Quire",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "A distraction-free, typewriter-style writing app for books",
   "main": "main.js",
   "desktopName": "quire.desktop",
-  "author": "Jaume Puig Costa-Jussà",
+  "author": "Jaume Puig Costa-Juss\u00e0",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -14,7 +14,9 @@
     "dist": "electron-builder --win --publish never",
     "release": "electron-builder --win --publish always",
     "dist:linux": "electron-builder --linux AppImage --publish never",
-    "test:e2e": "node test/e2e.js"
+    "test:e2e": "node test/e2e.js",
+    "android:web": "node mobile/build-web.js",
+    "android:sync": "node mobile/build-web.js && cap sync android"
   },
   "build": {
     "appId": "app.writingapp.editor",
@@ -97,8 +99,14 @@
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "buffer": "^6.0.3",
     "electron": "^45.4.1",
     "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.65.1"
   },
   "repository": {

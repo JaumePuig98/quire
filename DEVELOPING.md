@@ -73,3 +73,13 @@ scratch/           (ignored by git) local scratch files
 * History belongs to the document id, not the file path, so it survives renaming or moving the file. Named versions are stored as `<iso>~<name>.draft` and are never pruned.
 * Exports use their own standard spacing, independent of the on-screen spacing settings.
 * Chromium ignores `counter-reset: page`, so the PDF title page is printed separately and merged with `pdf-lib`.
+
+## Android
+
+The phone app is the same page (`renderer/`) wrapped with Capacitor, plus a small native plugin for files and updates.
+
+* `npm run android:web` builds `www/` from `renderer/` and `shared/` (`mobile/build-web.js`), adding `mobile/platform.js`, which gives the page the same `window.api` the desktop app has.
+* `npm run android:sync` does that and copies it into `android/`. The Java plugin is `android/app/src/main/java/io/github/jaumepuig98/quire/QuireFilesPlugin.java`.
+* `xvfb-run -a node test/mobile.js` runs the page in a phone-sized window with a pretend Capacitor (after `npm run android:web`).
+* The CI job `android` builds and signs the APK on every version tag and adds it to the release. Add these repository secrets (Settings, Secrets and variables, Actions): `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the APK is signed with a debug key and cannot update an APK signed with the real key. Keep a backup of the keystore: if it is lost, nobody can update the app in place.
+* Version code is major*10000 + minor*100 + patch, so 1.9.0 is 10900.

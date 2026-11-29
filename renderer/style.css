@@ -44,8 +44,8 @@ button{font:inherit;color:inherit}
 #page{position:relative;width:min(var(--measure),calc(100vw - 48px));margin:0 auto}
 #editor{
   outline:none;font-family:var(--serif);font-weight:var(--fw,400);font-size:var(--fs);line-height:var(--lh,1.7);
-  padding-top:calc(var(--anchor) * 1vh - var(--fs) * .85);
-  padding-bottom:calc((100 - var(--anchor)) * 1vh);
+  padding-top:calc(var(--anchor) * var(--uvh,1vh) - var(--fs) * .85);
+  padding-bottom:calc((100 - var(--anchor)) * var(--uvh,1vh));
   caret-color:rgb(var(--accent));white-space:pre-wrap;word-wrap:break-word;
 }
 #editor p,.lineWrap p{margin:0 0 var(--pg,.6em);text-indent:var(--indent,0)}
@@ -88,7 +88,7 @@ body.reading #noteMarks{display:none}
 body.noglow #glow{display:none}
 #fade{
   position:fixed;left:0;right:0;top:0;z-index:2;pointer-events:none;
-  height:calc((var(--anchor) * 1vh - var(--fs) * 2) * var(--fade-k,1));
+  height:calc((var(--anchor) * var(--uvh,1vh) - var(--fs) * 2) * var(--fade-k,1));
   background:linear-gradient(to bottom,rgb(var(--bg)) 0%,rgb(var(--bg)/.82) 45%,rgb(var(--bg)/0) 100%);
 }
 body.nofade #fade,body.reading #fade,body.reading #glow{display:none}
@@ -539,7 +539,7 @@ body.nohints #fmtbar .hint{display:none}
 #fmtItems{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}
 
 /* chapter title line: sits in the empty space above the first line, so the text does not move */
-#chapHead{position:absolute;left:0;right:0;top:0;height:calc(var(--anchor) * 1vh - var(--fs) * .85);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;padding-bottom:calc(var(--fs) * .9);pointer-events:none;z-index:1}
+#chapHead{position:absolute;left:0;right:0;top:0;height:calc(var(--anchor) * var(--uvh,1vh) - var(--fs) * .85);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;padding-bottom:calc(var(--fs) * .9);pointer-events:none;z-index:1}
 #chapHead[hidden]{display:none}
 #chapTitle{pointer-events:auto;width:100%;box-sizing:border-box;border:0;border-radius:6px;background:transparent;color:rgb(var(--ink));opacity:.8;outline:none;padding:2px 0;font-family:var(--serif);font-weight:min(900,calc(var(--fw,400) + 300));font-size:calc(var(--fs) * 1.55);line-height:1.25;text-overflow:ellipsis}
 body[data-font=sans] #chapTitle{font-family:var(--smooth)}
@@ -556,3 +556,5 @@ body.reading #chapHead{height:14vh;right:300px;padding-bottom:.45em}
 #chapterList .ch-memo{padding:2px 0 2px 24px}
 #chapterList .ch-memo textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;max-height:40vh;resize:vertical;padding:6px 8px;border:1px solid rgb(var(--line));border-radius:6px;background:rgb(var(--paper));color:rgb(var(--ink));font:13px/1.45 var(--sans)}
 #chapterList .ch-memo textarea:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:1px}
+
+.touchonly{display:none}

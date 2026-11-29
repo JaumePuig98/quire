@@ -302,8 +302,9 @@ const X = require('../exporters.js');
   }
 
   // every setting the app saves must really be in DEFAULT_PREFS (a stray // once swallowed five of them)
-  const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  const block = mainSrc.slice(mainSrc.indexOf('const DEFAULT_PREFS = {'), mainSrc.indexOf('\n};', mainSrc.indexOf('const DEFAULT_PREFS = {')));
+  const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'shared', 'prefs.js'), 'utf8');
+  const block = mainSrc.slice(mainSrc.indexOf('return {'), mainSrc.indexOf('\n  };', mainSrc.indexOf('return {')));
+  assert(require('../shared/prefs.js').size === 22, 'the shared settings load'); assert(fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8').includes("require('./shared/prefs.js')"), 'the desktop app uses the shared settings');
   for (const key of ['size', 'lineHeight', 'titlePage', 'showSession', 'richPaste', 'pageNumbers', 'focus', 'streak', 'autoUpdate', 'bookGoal', 'pageSize', 'margins', 'notesMode', 'smartQuotes', 'friendly', 'companion', 'glowStrength', 'glowColor', 'introSeen', 'finishBy', 'lastVersion', 'caret', 'caretBlink', 'fadeReach', 'names', 'sprintMin', 'startWith', 'journalAuto', 'journalDayStart', 'journalDate', 'journalTime']) {
     const line = block.split('\n').find((l) => new RegExp('(^|[ ,{])' + key + ':').test(l));
     assert(line, 'DEFAULT_PREFS has ' + key);
