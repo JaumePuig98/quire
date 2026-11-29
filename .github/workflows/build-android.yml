@@ -1,0 +1,102 @@
+name: Build Android
+
+# Runs on every version tag, next to the desktop build, and adds Quire-x.y.z.apk to that release.
+# To build again for a tag that already exists: Actions, Build Android, Run workflow, and type the tag (for example v1.9.0).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build and attach to (for example v1.9.0). Leave empty for a test build that is not published.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK licences
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n1)
+          echo "sdkmanager: $SDKM"
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null || true; fi
+      - run: npm ci
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          IFS=. read -r MA MI PA <<< "$V"
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+          echo "code=$((MA*10000 + MI*100 + PA))" >> "$GITHUB_OUTPUT"
+      - name: Build the web part
+        run: npm run android:web
+      - name: Test the phone build
+        run: xvfb-run -a node test/mobile.js
+      - name: Sync into the Android project
+        run: npx cap sync android
+      - name: Keystore
+        id: ks
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/quire.jks"
+            echo "path=$RUNNER_TEMP/quire.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "No signing key set: building with the debug key (it cannot update an app signed with the real key)."
+          fi
+      - name: Build the APK
+        working-directory: android
+        env:
+          QUIRE_VERSION_NAME: ${{ steps.ver.outputs.name }}
+          QUIRE_VERSION_CODE: ${{ steps.ver.outputs.code }}
+          QUIRE_KEYSTORE: ${{ steps.ks.outputs.path }}
+          QUIRE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          QUIRE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          QUIRE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Name the APK
+        shell: bash
+        run: |
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n1)
+          cp "$APK" "Quire-${{ steps.ver.outputs.name }}.apk"
+          ls -l Quire-*.apk
+      - name: Add to the release
+        if: env.TAG != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          # the desktop build creates the release: wait for it if it is not there yet
+          for i in $(seq 1 60); do
+            if gh release view "$TAG" > /dev/null 2>&1; then break; fi
+            echo "Waiting for the release $TAG ..."; sleep 30
+          done
+          gh release upload "$TAG" "Quire-${{ steps.ver.outputs.name }}.apk" --clobber
+      - uses: actions/upload-artifact@v5
+        if: env.TAG == ''
+        with:
+          name: android-apk
+          path: Quire-*.apk
