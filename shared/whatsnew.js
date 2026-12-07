@@ -14,6 +14,7 @@
     '1.7.0': 'New in 1.7: a Notebook for your book. Press Ctrl+K to search and keep notes about places, people and customs in a panel beside your writing. Pages are never exported or counted.',
     '1.7.1': 'New in 1.7.1: pick which buttons show in the formatting bar, and use headings down to level 4 (Ctrl+3, Ctrl+4, ###) by choosing 3 or 4 levels in Settings. Quote, Poem and Scene break start hidden.',
     '1.8.0': 'New in 1.8: the chapter title now shows above your text, one name shared with the chapter menu, and every chapter can have a private note in the menu. Notes are never exported or counted.',
+    '1.10.1': 'New in 1.10.1: the typing practice dropdowns now follow the light and dark themes, so their text is readable in the dark theme.',
     '1.10.0': 'New in 1.10: an optional typing practice, off until you switch it on in Settings. Learn where your fingers go, a few keys at a time, then practise on your own text.',
     '1.9.0': 'New in 1.9: Quire for Android, as an APK on the releases page. Open and save files in place on Drive, OneDrive or Dropbox. The chapter title stays visible in Read mode.',
   };
