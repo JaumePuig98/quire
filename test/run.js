@@ -442,4 +442,33 @@ const X = require('../exporters.js');
     console.log('ok sunrise and sunset');
   }
 
+  {
+    // typing practice
+    const PC = require('../shared/practice-core.js'), PW = require('../shared/practice-words.js');
+    assert(PW.en.length >= 300 && PW.es.length >= 150, 'practice word lists exist');
+    assert(PW.es.every((w) => /^[a-z]+$/.test(w)), 'Spanish practice words need no accents');
+    assert(PC.MAX_LEVEL === 17 && PC.level(99) === 17 && PC.level(0) === 1, 'levels are clamped');
+    for (let lv = 1; lv <= PC.MAX_LEVEL; lv++) {
+      for (const kind of ['new', 'mix', 'words']) {
+        const t = PC.makeBlock({ level: lv, kind, map: PC.QWERTY, keys: {}, words: PW.en, rand: PC.rng(lv * 7), length: 90 });
+        assert(typeof t === 'string' && t.length >= 40, 'level ' + lv + ' ' + kind + ' makes a block');
+        assert(!/\u2014/.test(t), 'no em dash in practice text');
+      }
+    }
+    const l1 = PC.makeBlock({ level: 1, kind: 'new', map: PC.QWERTY, keys: {}, words: PW.en, rand: PC.rng(3), length: 90 });
+    assert(/^[fj ]+$/.test(l1), 'level 1 uses only F, J and space');
+    assert(PC.fingerOf('KeyF') === 3 && PC.fingerOf('KeyJ') === 4 && PC.fingerOf('KeyA') === 0, 'fingers are assigned');
+    assert(PC.wpm(250, 60000) === 50, 'five characters make a word');
+    assert(Math.abs(PC.accuracy(100, 5) - 100 / 105) < 1e-9 && PC.accuracy(10, 0) === 1, 'accuracy is correct keys over all keys');
+    assert(PC.isPass({ typed: 90, errors: 3 }) && !PC.isPass({ typed: 90, errors: 10 }) && !PC.isPass({ typed: 30, errors: 0 }), 'pass needs length and accuracy');
+    const log = { '2026-12-05': { sec: 700 }, '2026-12-06': { sec: 650 }, '2026-12-03': { sec: 900 } };
+    assert(PC.streak(log, 600, '2026-12-06') === 2, 'streak counts consecutive days at goal');
+    assert(PC.streak({ '2026-12-05': { sec: 700 } }, 600, '2026-12-06') === 1, 'today not done yet keeps yesterday\'s streak');
+    assert(PC.addDays('2026-12-31', 1) === '2027-01-01', 'dates roll over');
+    const own = PC.ownBlocks('It was a quiet morning and the town was still asleep. Nobody walked the streets. The baker lit his oven and the smell of bread began to drift between the houses, and for a while that was all there was to the day.', {});
+    assert(own.length >= 1 && own.every((b) => b.length >= 40), 'your own text becomes blocks');
+    assert(PC.weakKeys({ a: [100, 1, 0], s: [100, 20, 0], d: [3, 3, 0] }, 2)[0].ch === 's', 'weak keys need enough presses');
+    console.log('ok typing practice');
+  }
+
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

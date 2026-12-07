@@ -93,3 +93,4 @@ body.touch [data-format=pdf],body.touch .row:has(#spellA),body.touch .row:has(#s
 body.touch #topbar>*{order:1}
 body.touch #topbar>.xtra{order:2}
 body.touch .st-keys{display:none}
+body.touch #btnPractice,body.touch [data-sec=practice],body.touch [data-secpane=practice]{display:none!important}

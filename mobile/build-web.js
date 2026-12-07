@@ -9,7 +9,7 @@ const cp = (a, b) => fs.cpSync(path.join(root, a), path.join(www, b), { recursiv
 
 for (const f of ['app.js', 'style.css', 'touch.css', 'touch.js', 'icon.png']) cp('renderer/' + f, f);
 cp('renderer/fonts', 'fonts');
-for (const f of fs.readdirSync(path.join(root, 'shared'))) cp('shared/' + f, 'shared/' + f);
+for (const f of fs.readdirSync(path.join(root, 'shared'))) if (!/^practice-/.test(f)) cp('shared/' + f, 'shared/' + f); // the typing practice is a desktop keyboard thing
 cp('mobile/platform.js', 'platform.js');
 
 let html = fs.readFileSync(path.join(root, 'renderer/index.html'), 'utf8');
@@ -18,6 +18,7 @@ html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '<meta h
 html = html.replace('<script src="filebrowser.js"></script>\n', '');
 html = html.replace('<script src="app.js"></script>\n', '');
 html = html.replace('<script src="touch.js"></script>', '');
+html = html.replace(/<link rel="stylesheet" href="practice.css">\n?/, '').replace(/<script src="(\.\.\/|)(shared\/)?practice[^"]*"><\/script>\n?/g, '');
 const boot = [
   '<script src="shared/prefs.js"></script>',
   '<script src="platform.js"></script>',

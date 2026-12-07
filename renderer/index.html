@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
 <title>Quire</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="touch.css">
 </head>
 <body data-font="serif">
@@ -42,6 +43,7 @@
   </div>
   <button type="button" id="btnMore" class="touchonly" aria-expanded="false" title="More">More</button>
   <button type="button" id="btnFind" class="touchonly xtra" title="Find and replace">Find</button>
+  <button type="button" id="btnPractice" hidden>Practice</button>
   <button type="button" id="btnSettings" class="xtra" title="Settings (Ctrl+,)">Settings</button>
   <button type="button" id="btnFull" title="Full screen (F11)">Full screen</button>
   <button type="button" id="btnClose" title="Close the app (Alt+F4)">Close</button>
@@ -171,6 +173,7 @@
         <button type="button" data-sec="space">Spacing</button>
         <button type="button" data-sec="line">Writing line</button>
         <button type="button" data-sec="goals">Goals</button>
+        <button type="button" data-sec="practice">Practice</button>
         <button type="button" data-sec="journal" id="navJournal" hidden>Journal</button>
         <button type="button" data-sec="general">General</button>
         <button type="button" data-sec="about">About</button>
@@ -233,6 +236,14 @@
         <div class="row stack" data-info="The last twelve weeks, one square per day, darker for more words. It is kept on this computer only."><span>Writing calendar</span></div>
         <div id="dayGrid" role="img" aria-label="Writing calendar"></div>
         <p class="small" id="dayNote"></p>
+      </section>
+      <section data-secpane="practice" hidden>
+        <label class="check"><input type="checkbox" data-pref="practice"> Typing practice <span class="hint">Adds a Practice button to the menu</span></label>
+        <div class="row"><label for="practiceMinutes">Daily practice</label>
+          <select id="practiceMinutes" data-pref="practiceMinutes" aria-label="Minutes of typing practice a day"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
+        <label class="check"><input type="checkbox" data-pref="practiceRemind"> Remind me once a day when I open Quire</label>
+        <p class="small">Lessons teach where each finger goes, a few keys at a time, and the daily minutes count only while you type. Your progress stays on this computer.</p>
+        <div class="row"><button type="button" id="practiceReset">Erase practice progress</button></div>
       </section>
       <section data-secpane="journal" hidden>
         <div class="row" data-info="How the day is written above each entry, in the outline and in exports."><span>Date</span><span class="grow"></span><select id="jDate" aria-label="Date format"><option value="long">Wed 25 Nov 2026</option><option value="full">Wednesday 25 November 2026</option><option value="us">Wed, Nov 25, 2026</option><option value="iso">2026-11-25</option><option value="dmy">25/11/2026</option></select></div>
@@ -327,9 +338,12 @@
 <script src="../shared/sun.js"></script>
 <script src="../shared/templates.js"></script>
 <script src="../shared/whatsnew.js"></script>
+<script src="../shared/practice-words.js"></script>
+<script src="../shared/practice-core.js"></script>
 <script src="../shared/merge.js"></script>
 <script src="filebrowser.js"></script>
 <script src="app.js"></script>
+<script src="practice.js"></script>
 <script src="touch.js"></script>
 </body>
 </html>

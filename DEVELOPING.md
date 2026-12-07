@@ -74,6 +74,10 @@ scratch/           (ignored by git) local scratch files
 * Exports use their own standard spacing, independent of the on-screen spacing settings.
 * Chromium ignores `counter-reset: page`, so the PDF title page is printed separately and merged with `pdf-lib`.
 
+## Typing practice
+
+Optional desktop module, hidden until `practice` is on in Settings. Logic is in `shared/practice-core.js` (levels, block generation, stats, streaks; unit tested) with word lists in `shared/practice-words.js`; the panel is `renderer/practice.js` and `practice.css`. It talks to the app only through `window.QuireHost` (prefs, save, toast, chapter text). Keys are matched by `KeyboardEvent.code` so any layout works; labels come from `navigator.keyboard.getLayoutMap()` with a US fallback. The Android build leaves the module out (`mobile/build-web.js`).
+
 ## Android
 
 The phone app is the same page (`renderer/`) wrapped with Capacitor, plus a small native plugin for files and updates.

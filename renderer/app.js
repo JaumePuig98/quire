@@ -110,6 +110,7 @@
   };
   const CHEV_R = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHEV_L = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.8 2.2 4 6l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const prefListeners = [];
   function savePrefs(patch) {
     Object.assign(prefs, patch);
     window.api.setPrefs(patch);
@@ -209,6 +210,7 @@
     applyFocus();
     if (reading) layoutGutter();
     updateStatus();
+    prefListeners.forEach((f) => { try { f(prefs); } catch (e) { /* a listener must not stop the others */ } });
   }
 
   /* ============================ DOM <-> model ============================ */
@@ -3234,6 +3236,16 @@
   showChrome();
   kick(true);
 
+  // what optional modules (the typing practice) may use
+  window.QuireHost = {
+    prefs: () => prefs,
+    save: (patch) => { Object.assign(prefs, patch); window.api.setPrefs(patch); },
+    onPrefs: (f) => { prefListeners.push(f); },
+    toast: (m, ms) => toast(m, ms),
+    focusEditor: () => { try { editor.focus({ preventScroll: true }); } catch (e) { /* nothing to focus */ } },
+    // the plain text of the chapter being written, without headings or notes
+    chapterText: () => { const bl = domToBlocks(editor) || []; return bl.filter((b) => !/^h\d/.test(b.t || '') && b.runs).map((b) => b.runs.map((r) => r.text || '').join('')).join(' ').replace(/\s+/g, ' ').trim(); },
+  };
   // exposed for tests
   window.__app = { get dirty() { return dirty; }, autosave, paceInfo, renderDayGrid, logDay, whatsNew: window.WhatsNew, appVersion, welcome, jumpPlaceholder, placeholderCount, startSprint, get sprint() { return sprint; }, loadDoc, resumeSave, nameHintUpdate, get nameTip() { return nameTip; }, checkCompanion, cheer, openCompare, openResult, savePrefs, get doc() { return doc; }, syncFromDom, snapshotDoc, domToBlocks, blocksToHtml, setReading, setMode, addChapter, selectChapter, loadDoc, get cur() { return cur; } };
 })();

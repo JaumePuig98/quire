@@ -960,6 +960,45 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       await page.evaluate(() => window.api.toggleFullscreen()); await page.waitForTimeout(1200);
       ok((await lab()) === before, 'and changes back');
     }
+    {
+      // typing practice: hidden until switched on, then a panel that drills the lit key
+      ok(await page.evaluate(() => document.querySelector('#btnPractice').hidden), 'practice button is hidden by default');
+      await page.evaluate(() => window.QuireHost.save({ practice: true })); await page.evaluate(() => window.api.getPrefs && 0);
+      await page.evaluate(() => document.querySelector('[data-pref=practice]') && 0);
+      await page.evaluate(() => { const c = document.querySelector('[data-pref=practice]'); if (!c.checked) c.click(); });
+      await page.waitForTimeout(200);
+      ok(!(await page.evaluate(() => document.querySelector('#btnPractice').hidden)), 'switching practice on shows its button');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+      await page.evaluate(() => document.querySelector('#btnPractice').click()); await page.waitForTimeout(300);
+      ok(await page.evaluate(() => !document.querySelector('#practice').hidden && document.activeElement && document.activeElement.id === 'prStart'), 'the panel opens with focus on Start');
+      await page.evaluate(() => document.querySelector('#prStart').click()); await page.waitForTimeout(150);
+      await page.evaluate(() => document.querySelector('#prGo').click()); await page.waitForTimeout(150);
+      const before = (await model()).text.join('|');
+      const cur = () => page.evaluate(() => { const c = document.querySelector('.pr-text .c.cur'); return c ? c.textContent : null; });
+      const idx = () => page.evaluate(() => document.querySelectorAll('.pr-text .c.done').length);
+      let first = await cur();
+      await page.keyboard.type(first);
+      ok((await idx()) === 1, 'the right key moves on');
+      const wrong = (await cur()) === 'f' ? 'j' : 'f';
+      await page.keyboard.type(wrong); await page.waitForTimeout(100);
+      ok((await idx()) === 1 && await page.evaluate(() => !!document.querySelector('.pr-text .c.err')), 'a wrong key stays put and is marked');
+      ok(await page.evaluate(() => !!document.querySelector('.pr-kb .k.next')), 'the next key is lit on the keyboard');
+      await page.waitForTimeout(1000);
+      for (let n = 0; n < 400; n++) { const c = await cur(); if (c == null) break; await page.keyboard.type(c); }
+      await page.waitForSelector('#prNext', { timeout: 5000 }).catch(async (e) => { console.log('DBG', await page.evaluate(() => document.querySelector('#practice').innerText.slice(0, 400) + ' | hidden=' + document.querySelector('#practice').hidden)); throw e; });
+      ok(await page.evaluate(() => /wpm/.test(document.querySelector('.pr-result').textContent)), 'a finished block shows speed and accuracy');
+      ok((await model()).text.join('|') === before, 'typing in practice never touches the chapter');
+      const log = await page.evaluate(() => window.QuireHost.prefs().practiceLog);
+      ok(Object.values(log).some((d) => d.chars > 40 && d.sec > 0), 'the minutes and characters are stored');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+      ok(await page.evaluate(() => !document.querySelector('#practice').hidden && document.querySelector('#prStart')), 'Escape on the result goes back to the home view');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+      ok(await page.evaluate(() => document.querySelector('#practice').hidden), 'Escape on home closes the panel');
+      await page.evaluate(() => window.QuireHost.save({ practice: false, practiceLog: {}, practiceKeys: {}, practiceLevel: 1, practicePass: 0 })); 
+      await page.evaluate(() => { const c = document.querySelector('[data-pref=practice]'); c.checked = true; c.click(); });
+      await page.waitForTimeout(150);
+      ok(await page.evaluate(() => document.querySelector('#btnPractice').hidden), 'switching practice off hides its button again');
+    }
     ok(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors[0] : ''));
   } catch (e) {
     failed++; console.log('FAIL test crashed: ' + (e && e.stack || e));

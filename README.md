@@ -108,6 +108,10 @@ Markdown shortcuts work while you type: `# ` at the start of a line makes a head
 
 ![Spacing settings](docs/settings.png)
 
+## Typing practice
+
+Optional, and off until you switch it on in Settings, Practice. A Practice button then appears in the menu. Lessons teach where each finger goes, a few keys at a time, on a keyboard drawn in finger colours, with the next key lit. A wrong key does not move on. Three clean blocks (95% or better) unlock the next keys, then capitals and numbers. Set a daily goal of 5 to 30 minutes (only time spent typing counts) and keep a streak. After your goal you can type a classic exercise or paragraphs from your own chapter. Progress is stored on your computer only. Desktop only.
+
 ## Quire on Android
 
 Download `Quire-x.y.z.apk` from the Releases page on your phone and open it. Android asks once to allow installing from your browser ("install unknown apps"); allow it. There is no iPhone version: Apple only allows apps from its paid store.

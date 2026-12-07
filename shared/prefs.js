@@ -19,6 +19,10 @@
   introSeen: true, // set to false only on a first install (no settings file yet), so updates never show the first-run hint
   caret: 'bar', caretBlink: true, fadeReach: 100, names: true, sprintMin: 20, // caret: bar | block | underline; fadeReach in % of the default fade; names: Tab completes names
   glow: true, glowStrength: 100, glowColor: 'accent', // strength in % of the default; color: accent (follows the accent color), a color name or white
+  practice: false, // typing practice, off until it is switched on
+  practiceMinutes: 10, practiceRemind: true, practiceLang: 'en', practiceHideKb: false,
+  practiceLevel: 1, practicePass: 0, practiceIntroSeen: false, practiceRemindDay: '',
+  practiceLog: {}, practiceKeys: {},
   goal: 0, // daily word goal, 0 = off
   fullscreen: true,
   readScope: 'chapter', centerMode: 'strict', justify: true, fmtbar: true, fmtHints: true, headingDepth: 2, titleLine: true, fmtHide: ['quote', 'poem', 'break'], bookGoal: 0, autoUpdate: true, // text slides sideways so the caret stays in the middle
