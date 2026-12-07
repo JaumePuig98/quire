@@ -32,6 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Android SDK licences
         shell: bash
         run: |
@@ -75,7 +76,15 @@ jobs:
           QUIRE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           QUIRE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           QUIRE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        # Maven Central sometimes answers 429 (too many requests) on shared runners, so try again a few times
+        run: |
+          chmod +x gradlew
+          for attempt in 1 2 3 4; do
+            ./gradlew assembleRelease --no-daemon && exit 0
+            echo "Build attempt $attempt failed, waiting before trying again"
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Name the APK
         shell: bash
         run: |
