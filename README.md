@@ -110,7 +110,11 @@ Markdown shortcuts work while you type: `# ` at the start of a line makes a head
 
 ## Typing practice
 
-Optional, and off until you switch it on in Settings, Practice. A Practice button then appears in the menu. Lessons teach where each finger goes, a few keys at a time, on a keyboard drawn in finger colours, with the next key lit. A wrong key does not move on. Three clean blocks (95% or better) unlock the next keys, then capitals and numbers. Set a daily goal of 5 to 30 minutes (only time spent typing counts) and keep a streak. After your goal you can type a classic exercise or paragraphs from your own chapter. Progress is stored on your computer only. Desktop only.
+Optional, and off until you switch it on in Settings, Practice. A Practice button then appears in the menu.
+
+* **Daily session** of 5, 10, 15, 20 or 30 minutes (you choose each time, and set your daily goal in Settings): the alphabet twice to warm up, a lesson, a paragraph from your own chapter, free writing where nothing is checked, another lesson, and a cool-down with the alphabet and a different classic each day.
+* **Lessons** teach where each finger goes, a few keys at a time, on a keyboard drawn in finger colours with the next key lit. A wrong key does not move on. Three blocks at 95% accuracy or better unlock the next keys, then capitals (Shift with the opposite little finger) and numbers.
+* **Progress:** only time spent typing counts toward your minutes. A streak, weekly speed and accuracy, a 14-day chart and your most-missed keys are kept on your computer. Desktop only.
 
 ## Quire on Android
 

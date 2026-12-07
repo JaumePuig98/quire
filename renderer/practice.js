@@ -3,6 +3,7 @@
   'use strict';
   const H = window.QuireHost, C = window.PracticeCore, WORDS = window.PracticeWords;
   if (!H || !C || !WORDS) return;
+  const api = window.QuirePractice = { timeScale: 1 }; // timeScale is only changed by the tests
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const num = (v, d) => (Number.isFinite(+v) && +v > 0 ? +v : d);
@@ -82,7 +83,7 @@
     const box = el('div', 'pr-box'); body = box; root.appendChild(box);
     document.body.appendChild(root);
     root.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab' || session) return;
+      if (e.key !== 'Tab' || (session && view !== 'free')) return;
       const f = [...root.querySelectorAll('button:not([disabled]),select,input')].filter((x) => x.offsetParent !== null);
       if (!f.length) return;
       const first = f[0], last = f[f.length - 1];
@@ -128,7 +129,12 @@
     card.appendChild(bar);
     const st = C.streak(log, goal, today());
     card.appendChild(el('div', '', st ? st + (st === 1 ? ' day' : ' days') + ' in a row' : 'No streak yet'));
-    card.appendChild(btn(done >= goal ? 'Keep practising' : done > 0 ? 'Continue today\'s session' : 'Start today\'s session', () => startLessons(), true, 'prStart'));
+    const lenL = el('label'); lenL.appendChild(document.createTextNode('Session '));
+    const len = el('select'); len.id = 'prLen'; len.setAttribute('aria-label', 'Length of this session in minutes');
+    [5, 10, 15, 20, 30].forEach((m) => { const o = el('option', '', m + ' min'); o.value = m; len.appendChild(o); });
+    len.value = String(Math.round(goal / 60)); if (len.value !== String(Math.round(goal / 60))) len.value = '10';
+    lenL.appendChild(len); card.appendChild(lenL);
+    card.appendChild(btn(done >= goal ? 'Keep practising' : done > 0 ? 'Continue today\'s session' : 'Start today\'s session', () => startDaily(), true, 'prStart'));
     body.appendChild(card);
 
     // the keys learned so far
@@ -148,6 +154,7 @@
     const more = el('div', 'pr-card');
     more.appendChild(el('strong', '', 'More practice'));
     const r2 = el('div', 'pr-row');
+    r2.appendChild(btn('Lessons only', () => startLessons(), false, 'prLessons'));
     r2.appendChild(btn('Your own text', () => startOwn(), false, 'prOwn'));
     const sel = el('select'); sel.id = 'prClassic'; sel.setAttribute('aria-label', 'A classic exercise');
     C.CLASSICS.forEach((c) => { const o = el('option', '', c.name); o.value = c.id; sel.appendChild(o); });
@@ -171,13 +178,13 @@
     // progress
     const days = C.lastDays(log, today(), 14);
     const week = days.slice(7);
-    const wSec = week.reduce((a, d) => a + d.sec, 0), wChars = week.reduce((a, d) => a + d.chars, 0), wErr = week.reduce((a, d) => a + d.errors, 0);
+    const wSec = week.reduce((a, d) => a + d.sec, 0), wTSec = week.reduce((a, d) => a + d.tsec, 0), wChars = week.reduce((a, d) => a + d.chars, 0), wErr = week.reduce((a, d) => a + d.errors, 0);
     let best = 0; Object.values(log).forEach((d) => { if (d.best > best) best = d.best; });
     const pcard = el('div', 'pr-card');
     pcard.appendChild(el('strong', '', 'Your progress'));
     const stats = el('div', 'pr-stats');
     const stat = (label, value) => { const s = el('div', 'pr-stat'); s.appendChild(el('b', '', value)); s.appendChild(el('span', 'pr-muted', label)); stats.appendChild(s); };
-    stat('Speed this week', wSec > 0 ? Math.round(C.wpm(wChars, wSec * 1000)) + ' wpm' : 'none yet');
+    stat('Speed this week', wTSec > 0 ? Math.round(C.wpm(wChars, wTSec * 1000)) + ' wpm' : 'none yet');
     stat('Accuracy this week', wChars > 0 ? Math.round(C.accuracy(wChars, wErr) * 100) + '%' : 'none yet');
     stat('Best block', best ? Math.round(best) + ' wpm' : 'none yet');
     stat('Time this week', Math.round(wSec / 60) + ' min');
@@ -212,20 +219,56 @@
   /* ---------- a session ---------- */
   let session = null; // { mode, seq, text, i, errors, ms, last, typed, blockKeys }
   const rand = () => Math.random();
+  const curType = () => (session.mode === 'daily' ? session.plan[session.step].t : session.mode);
+  const STEP_NAMES = { classic: 'Warm-up', lessons: 'Lesson', own: 'Your own text', free: 'Free writing', cool: 'Cool-down' };
   function nextText() {
-    const s = session;
-    if (s.mode === 'lessons') {
+    const s = session, m = curType();
+    if (m === 'classic' || m === 'cool') return s.plan[s.step].text;
+    if (m === 'lessons') {
       const kind = ['new', 'mix', 'words'][s.seq % 3];
       s.kind = kind;
       return C.makeBlock({ level: level(), kind, map, keys: keysOf(), words: WORDS[P().practiceLang === 'es' ? 'es' : 'en'], rand, length: 90 });
     }
-    if (s.mode === 'own') {
+    if (m === 'own') {
       if (!s.pool || !s.pool.length) s.pool = shuffle(C.ownBlocks(H.chapterText()));
       return s.pool.pop() || null;
     }
     return s.fixed;
   }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  // a different classic each day, and the alphabet twice to warm up
+  function classicOfDay() {
+    const list = C.CLASSICS.filter((c) => c.id !== 'alphabet');
+    const n = Math.floor(new Date(today() + 'T12:00:00').getTime() / 864e5);
+    return list[n % list.length];
+  }
+  function buildPlan(budget) {
+    const alpha = C.CLASSICS.find((c) => c.id === 'alphabet').text, day = classicOfDay();
+    const haveOwn = C.ownBlocks(H.chapterText()).length > 0;
+    const part = (f) => Math.max(30, Math.round(budget * f));
+    return [
+      { t: 'classic', sec: part(0.1), text: alpha + ' ' + alpha, name: 'Warm-up: the alphabet twice' },
+      { t: 'lessons', sec: part(0.3), name: 'Lesson' },
+      haveOwn ? { t: 'own', sec: part(0.2), name: 'Your own text' } : { t: 'classic', sec: part(0.2), text: day.text, name: day.name },
+      { t: 'free', sec: part(0.15), name: 'Free writing' },
+      { t: 'lessons', sec: part(0.15), name: 'Lesson' },
+      { t: 'cool', sec: part(0.1), text: alpha + ' ' + day.text, name: 'Cool-down: the alphabet and ' + day.name.toLowerCase() },
+    ];
+  }
+  function startDaily() {
+    const goal = goalSec();
+    const sel = $('#prLen'), mins = sel ? +sel.value : goal / 60, budget = mins * 60;
+    session = { mode: 'daily', seq: 0, plan: buildPlan(budget), step: 0, stepMs: 0 };
+    runStep();
+  }
+  function runStep() {
+    const s = session, st = s.plan[s.step];
+    s.stepMs = 0;
+    if (st.t === 'free') return renderFree();
+    if (st.t === 'lessons' && level() === 1 && !P().practiceIntroSeen && !Object.keys(logOf()).length) { H.save({ practiceIntroSeen: true }); return renderIntro(1); }
+    if (st.t === 'own' && !s.pool) s.pool = shuffle(C.ownBlocks(H.chapterText()));
+    beginBlock();
+  }
   function startLessons() {
     session = { mode: 'lessons', seq: 0 };
     const lv = level();
@@ -260,7 +303,7 @@
     codes.forEach((c) => { const k = kb.querySelector('[data-code=' + c + ']'); if (k) k.classList.add('next'); });
     card.appendChild(kb); card.appendChild(legend());
     body.appendChild(card);
-    const a = el('div', 'pr-actions'); a.appendChild(btn('Start', beginBlock, true, 'prGo')); a.appendChild(btn('Back', renderHome)); body.appendChild(a);
+    const a = el('div', 'pr-actions'); a.appendChild(btn('Start', () => { if (session && session.pendingStep) { session.pendingStep = false; runStep(); } else beginBlock(); }, true, 'prGo')); a.appendChild(btn('Back', renderHome)); body.appendChild(a);
     $('#prGo').focus();
   }
   function beginBlock() {
@@ -274,10 +317,11 @@
     view = 'arena';
     const s = session;
     body.textContent = '';
-    header(s.mode === 'lessons' ? 'Practice' : s.mode === 'own' ? 'Your own text' : s.name, null, false);
+    header(s.mode === 'daily' ? s.plan[s.step].name : s.mode === 'lessons' ? 'Practice' : s.mode === 'own' ? 'Your own text' : s.name, null, false);
     const meta = el('div', 'pr-meta');
     s.timeEl = el('span', '', ''); meta.appendChild(s.timeEl);
     meta.appendChild(el('span', 'grow'));
+    if (s.mode === 'daily') meta.appendChild(el('span', '', 'Step ' + (s.step + 1) + ' of ' + s.plan.length + '  '));
     meta.appendChild(el('span', '', 'Esc to stop'));
     body.appendChild(meta);
     const arena = el('div'); arena.id = 'prArena'; arena.tabIndex = -1; arena.setAttribute('role', 'group');
@@ -332,11 +376,12 @@
     }
     if (e.key === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation();
+      if (view === 'free') { endFree(); return; }
       if (view === 'home') close(); else renderHome();
       return;
     }
     // everything else stays inside the panel so the document behind it is never touched
-    if (!/^(Tab|Enter| |Arrow\w+|Home|End)$/.test(e.key) && !e.ctrlKey && !e.metaKey && e.key.length === 1 && !/^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName)) e.stopImmediatePropagation();
+    if (!/^(Tab|Enter| |Arrow\w+|Home|End)$/.test(e.key) && !e.ctrlKey && !e.metaKey && e.key.length === 1 && !/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName)) e.stopImmediatePropagation();
   }
   window.addEventListener('keydown', onKey, true);
   function press(key) {
@@ -360,6 +405,8 @@
   function record(typed, errors, ms, wpmBlock, blockKeys) {
     const log = Object.assign({}, logOf()), k = today();
     const d = Object.assign({ sec: 0, chars: 0, errors: 0, best: 0 }, log[k]);
+    const prevT = d.tsec != null ? d.tsec : d.sec; // seconds spent on typed text, kept apart from free writing so speed stays honest
+    d.tsec = Math.round((prevT + (typed > 0 ? ms / 1000 : 0)) * 10) / 10;
     d.sec = Math.round((d.sec + ms / 1000) * 10) / 10; d.chars += typed; d.errors += errors; if (wpmBlock > d.best) d.best = Math.round(wpmBlock * 10) / 10;
     log[k] = d;
     const keys = JSON.parse(JSON.stringify(keysOf()));
@@ -376,7 +423,7 @@
     const before = todaySec();
     const patch = record(typed, s.errors, s.ms, res.wpm, s.blockKeys);
     let levelUp = false;
-    if (s.mode === 'lessons' && C.isPass(res)) {
+    if (curType() === 'lessons' && C.isPass(res)) {
       const pass = (+P().practicePass || 0) + 1;
       if (pass >= C.PASSES_NEEDED && level() < C.MAX_LEVEL) { patch.practiceLevel = level() + 1; patch.practicePass = 0; levelUp = true; }
       else patch.practicePass = pass;
@@ -386,7 +433,41 @@
     s.sessionMs = 0; s.seq++;
     res.goalJustMet = before < goalSec() && todaySec() >= goalSec();
     res.levelUp = levelUp;
+    if (s.mode === 'daily') {
+      s.stepMs += s.ms;
+      if (s.stepMs >= s.plan[s.step].sec * 1000 * api.timeScale) { s.step++; res.advanced = true; res.done = s.step >= s.plan.length; if (!res.done) { s.stepMs = 0; } }
+    }
     renderResult(res);
+  }
+  // free writing: nothing to match, only the time counts
+  function renderFree() {
+    view = 'free';
+    const s = session;
+    body.textContent = '';
+    header('Free writing', null, false);
+    body.appendChild(el('p', 'pr-sub', 'Write whatever comes to mind: today, a memory, the next scene. Nobody checks it. Look at the screen, not your hands.'));
+    const meta = el('div', 'pr-meta'); s.timeEl = el('span', '', ''); meta.appendChild(s.timeEl); meta.appendChild(el('span', 'grow'));
+    meta.appendChild(el('span', '', 'Step ' + (s.step + 1) + ' of ' + s.plan.length + '  ')); body.appendChild(meta);
+    const ta = el('textarea'); ta.id = 'prFree'; ta.rows = 9; ta.spellcheck = false; ta.setAttribute('aria-label', 'Free writing. Nobody checks it.');
+    s.free = { ms: 0, last: 0, text: '' };
+    ta.addEventListener('input', () => { const n = performance.now(); if (s.free.last) s.free.ms += Math.min(n - s.free.last, C.IDLE_CAP_MS); s.free.last = n; s.free.text = ta.value; s.ms = s.free.ms; tickFree(); });
+    body.appendChild(ta);
+    const a = el('div', 'pr-actions');
+    a.appendChild(btn('Done', endFree, true, 'prFreeDone')); body.appendChild(a);
+    s.timeEl.textContent = ''; tickFree();
+    ta.focus();
+  }
+  function tickFree() {
+    const s = session; if (!s || !s.free) return;
+    const words = (s.free.text.trim().match(/\S+/g) || []).length;
+    s.timeEl.textContent = 'This step ' + mmss(s.free.ms / 1000) + ' of ' + mmss(s.plan[s.step].sec) + ', ' + words + (words === 1 ? ' word' : ' words');
+  }
+  function endFree() {
+    const s = session, f = s.free;
+    if (f.ms > 0) H.save(record(0, 0, f.ms, 0, {}));
+    s.stepMs = f.ms; s.step++; s.free = null;
+    if (s.step >= s.plan.length) { s.step = s.plan.length - 1; return renderResult({ done: true, typed: 0, errors: 0, ms: 0, wpm: 0, acc: 1, freeOnly: true }); }
+    runStep();
   }
   function finishPartial() {
     const s = session;
@@ -399,26 +480,35 @@
   function stopSession(silent) {
     const s = session;
     if (s && view === 'arena' && s.i > 0) H.save(record(s.i, s.errors, s.ms, 0, s.blockKeys));
+    if (s && view === 'free' && s.free && s.free.ms > 0) H.save(record(0, 0, s.free.ms, 0, {}));
     session = null;
   }
+  const curTypeSafe = (s) => (s.mode === 'daily' ? (s.plan[Math.min(s.step, s.plan.length - 1)].t) : s.mode);
   function renderResult(res) {
     view = 'result';
     const s = session;
     body.textContent = '';
-    header(res.goalJustMet ? 'Today\'s goal is done' : 'Well done', null, false);
+    header(res.done ? 'Session complete' : res.goalJustMet ? 'Today\'s goal is done' : 'Well done', null, false);
     const box = el('div', 'pr-card pr-result');
-    box.appendChild(el('div', 'big', Math.round(res.wpm) + ' wpm'));
-    box.appendChild(el('p', '', Math.round(res.acc * 100) + '% accuracy, ' + res.errors + (res.errors === 1 ? ' mistake' : ' mistakes') + ', ' + mmss(res.ms / 1000)));
-    if (s.mode === 'lessons') {
+    if (!res.freeOnly) box.appendChild(el('div', 'big', Math.round(res.wpm) + ' wpm'));
+    if (!res.freeOnly) box.appendChild(el('p', '', Math.round(res.acc * 100) + '% accuracy, ' + res.errors + (res.errors === 1 ? ' mistake' : ' mistakes') + ', ' + mmss(res.ms / 1000)));
+    if (res.lessonsStep || curTypeSafe(s) === 'lessons') {
       if (res.levelUp) box.appendChild(el('p', '', 'Three clean blocks in a row of keys. The next keys are unlocked.'));
       else if (res.pass) box.appendChild(el('p', 'pr-muted', 'Clean block ' + res.pass + ' of ' + C.PASSES_NEEDED + ' to unlock the next keys.'));
       else box.appendChild(el('p', 'pr-muted', 'A block counts when it is at least 95% accurate. Slow down a little if you are missing keys.'));
     }
     if (res.goalJustMet) box.appendChild(el('p', '', 'You reached your ' + Math.round(goalSec() / 60) + ' minutes for today. Keep going if you like, or practise on your own text.'));
     const a = el('div', 'pr-actions');
-    a.appendChild(btn(res.levelUp ? 'See the new keys' : 'Keep going', () => { if (res.levelUp) renderIntro(level(), true); else beginBlock(); }, true, 'prNext'));
-    if (res.goalJustMet || s.mode === 'lessons') a.appendChild(btn('Your own text', () => startOwn(), false, 'prOwn2'));
-    a.appendChild(btn('Finish', () => { session = null; renderHome(); }, false, 'prFinish'));
+    if (s.mode === 'daily' && res.done) {
+      box.appendChild(el('p', '', 'That is today\'s whole session. Well typed.'));
+      a.appendChild(btn('Finish', () => { session = null; renderHome(); }, true, 'prNext'));
+    } else {
+      const nextName = s.mode === 'daily' && res.advanced ? 'Next: ' + s.plan[s.step].name : '';
+      if (nextName) box.appendChild(el('p', 'pr-muted', nextName));
+      a.appendChild(btn(res.levelUp ? 'See the new keys' : nextName || 'Keep going', () => { if (res.levelUp) { if (s.mode === 'daily' && res.advanced) s.pendingStep = true; renderIntro(level(), true); } else if (res.advanced) runStep(); else beginBlock(); }, true, 'prNext'));
+    }
+    if (s.mode !== 'daily' && (res.goalJustMet || s.mode === 'lessons')) a.appendChild(btn('Your own text', () => startOwn(), false, 'prOwn2'));
+    if (!(s.mode === 'daily' && res.done)) a.appendChild(btn('Finish', () => { session = null; renderHome(); }, false, 'prFinish'));
     box.appendChild(a);
     body.appendChild(box);
     refreshButton();
@@ -450,5 +540,5 @@
     H.save({ practiceRemindDay: today() });
     H.toast('Typing practice today: ' + Math.round(goalSec() / 60) + ' minutes. Open Practice in the menu when you are ready.');
   }, 4000);
-  window.QuirePractice = { open, close, isOpen };
+  api.open = open; api.close = close; api.isOpen = isOpen;
 })();

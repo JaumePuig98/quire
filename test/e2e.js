@@ -972,7 +972,7 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       await page.evaluate(() => document.querySelector('#btnPractice').click()); await page.waitForTimeout(300);
       ok(await page.evaluate(() => !document.querySelector('#practice').hidden && document.activeElement && document.activeElement.id === 'prStart'), 'the panel opens with focus on Start');
       await page.evaluate(() => document.querySelector('#prStart').click()); await page.waitForTimeout(150);
-      await page.evaluate(() => document.querySelector('#prGo').click()); await page.waitForTimeout(150);
+      await page.evaluate(() => { window.QuirePractice.timeScale = 0.001; }); await page.waitForTimeout(100);
       const before = (await model()).text.join('|');
       const cur = () => page.evaluate(() => { const c = document.querySelector('.pr-text .c.cur'); return c ? c.textContent : null; });
       const idx = () => page.evaluate(() => document.querySelectorAll('.pr-text .c.done').length);
@@ -990,6 +990,21 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       ok((await model()).text.join('|') === before, 'typing in practice never touches the chapter');
       const log = await page.evaluate(() => window.QuireHost.prefs().practiceLog);
       ok(Object.values(log).some((d) => d.chars > 40 && d.sec > 0), 'the minutes and characters are stored');
+      // the daily session walks through warm-up, lessons, own text, free writing and cool-down
+      await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+      ok(await page.evaluate(() => [...document.querySelectorAll('#prLen option')].map((o) => o.value).join() === '5,10,15,20,30' && document.querySelector('#prLen').value === '10'), 'session length defaults to the daily goal and offers 5 to 30 minutes');
+      await page.evaluate(() => { document.querySelector('#prLen').value = '5'; document.querySelector('#prStart').click(); }); await page.waitForTimeout(150);
+      const names = [];
+      for (let guard = 0; guard < 40; guard++) {
+        const st = await page.evaluate(() => ({ free: !!document.querySelector('#prFree'), arena: !!document.querySelector('.pr-text'), next: !!document.querySelector('#prNext'), title: document.querySelector('#prTitle').textContent }));
+        if (st.title === 'Session complete') break;
+        if (st.free) { names.push('free'); await page.keyboard.type('hello there'); await page.click('#prFreeDone'); }
+        else if (st.arena) { names.push(st.title); for (let n = 0; n < 400; n++) { const c = await cur(); if (c == null) { await page.waitForTimeout(1000); const c2 = await cur(); if (c2 == null) break; } else await page.keyboard.type(c); } }
+        else if (st.next) { await page.click('#prNext'); }
+        await page.waitForTimeout(150);
+      }
+      ok(await page.evaluate(() => document.querySelector('#prTitle').textContent) === 'Session complete', 'the daily session reaches its end');
+      ok(names.includes('free') && names.some((n) => /^Warm-up/.test(n)) && names.some((n) => /^Cool-down/.test(n)) && names.includes('Lesson'), 'the session mixes warm-up, lesson, free writing and cool-down (' + names.join(', ') + ')');
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);
       ok(await page.evaluate(() => !document.querySelector('#practice').hidden && document.querySelector('#prStart')), 'Escape on the result goes back to the home view');
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);

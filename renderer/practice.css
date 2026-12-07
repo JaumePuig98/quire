@@ -62,3 +62,5 @@
 
 #practice select option{background:rgb(var(--bg));color:rgb(var(--ink))}
 body.dark #practice select,body.dark #settings select{color-scheme:dark}
+#practice textarea{width:100%;box-sizing:border-box;font-family:'Courier Prime','Courier New',monospace;font-size:20px;line-height:1.6;padding:14px 16px;border:1px solid rgb(var(--line));border-radius:12px;background:rgb(var(--panel)/.6);color:rgb(var(--ink));resize:vertical}
+#practice textarea:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:1px}

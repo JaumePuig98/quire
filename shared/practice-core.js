@@ -182,7 +182,7 @@
   }
   function lastDays(log, today, count) {
     const out = [];
-    for (let i = count - 1; i >= 0; i--) { const k = addDays(today, -i); out.push({ key: k, sec: (log[k] && log[k].sec) || 0, chars: (log[k] && log[k].chars) || 0, errors: (log[k] && log[k].errors) || 0 }); }
+    for (let i = count - 1; i >= 0; i--) { const k = addDays(today, -i); out.push({ key: k, sec: (log[k] && log[k].sec) || 0, tsec: log[k] ? (log[k].tsec != null ? log[k].tsec : log[k].sec || 0) : 0, chars: (log[k] && log[k].chars) || 0, errors: (log[k] && log[k].errors) || 0 }); }
     return out;
   }
   function weakKeys(keys, n) {
