@@ -17,7 +17,10 @@ const plugins = {
   },
   App: { addListener: (n, cb) => { (listeners['app:' + n] = listeners['app:' + n] || []).push(cb); }, minimizeApp: async () => { state.minimized++; } },
 };
-window.Capacitor = { registerPlugin: (n) => plugins[n], isNativePlatform: () => true };
+// the real capacitor.js is loaded by the page too and would replace this, so the pretend one stays put
+const pretendCap = {};
+for (const [k, v] of Object.entries({ registerPlugin: (n) => plugins[n], isNativePlatform: () => true })) Object.defineProperty(pretendCap, k, { get: () => v, set: () => {}, configurable: true, enumerable: true });
+Object.defineProperty(window, 'Capacitor', { get: () => pretendCap, set: () => {}, configurable: true });
 window.__mock = { files, state, listeners };
 // a pretend GitHub
 window.__release = { tag_name: 'v1.2.0', draft: false, prerelease: false, assets: [{ name: 'Quire-1.2.0.apk', browser_download_url: 'https://github.com/JaumePuig98/quire/releases/download/v1.2.0/Quire-1.2.0.apk', size: 1000, digest: 'sha256:abc' }] };
