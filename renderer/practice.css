@@ -11,7 +11,7 @@
 #practice button:hover{background:rgb(var(--ink)/.06)}
 #practice button.primary{background:rgb(var(--accent)/.22);border-color:rgb(var(--accent)/.6);font-weight:600}
 #practice button:focus-visible,#practice select:focus-visible,#practice input:focus-visible,#prArena:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:2px}
-#practice select{font:inherit;color:inherit;background:transparent;border:1px solid rgb(var(--line));border-radius:8px;padding:6px 8px}
+#practice select{font:inherit;color:rgb(var(--ink));background:rgb(var(--bg));border:1px solid rgb(var(--line));border-radius:8px;padding:6px 8px}
 .pr-card{border:1px solid rgb(var(--line));border-radius:12px;padding:16px 18px;margin-bottom:16px;background:rgb(var(--panel)/.6)}
 .pr-today{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .pr-today .big{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -59,3 +59,6 @@
 .pr-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .pr-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pr-kb .k.next{transform:none}}
+
+#practice select option{background:rgb(var(--bg));color:rgb(var(--ink))}
+body.dark #practice select,body.dark #settings select{color-scheme:dark}
