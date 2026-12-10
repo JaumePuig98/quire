@@ -15,6 +15,7 @@
     '1.7.1': 'New in 1.7.1: pick which buttons show in the formatting bar, and use headings down to level 4 (Ctrl+3, Ctrl+4, ###) by choosing 3 or 4 levels in Settings. Quote, Poem and Scene break start hidden.',
     '1.8.0': 'New in 1.8: the chapter title now shows above your text, one name shared with the chapter menu, and every chapter can have a private note in the menu. Notes are never exported or counted.',
     '1.12.0': 'New in 1.12: plan the scenes of a book and see them as dots beside the page, click one to start writing it in its place. Journals get prompts for days you do not know where to begin.',
+    '1.13.0': 'New in 1.13: Ctrl+M marks a paragraph as needs work, needs review or done, shown as a quiet bar in the margin. Ctrl+Shift+M finds the next one. Quire also reopens the last file you opened.',
     '1.12.1': 'Quire now reopens the last file you opened, not only the last one you saved, so switching between books sticks.',
     '1.11.1': 'New in 1.11.1: fixes the Android app, where opening and saving files, the version number and updates could not reach the phone. Nothing changes on Windows or Linux.',
     '1.11.0': 'New in 1.11: typing practice now runs as a daily session of 5 to 30 minutes: warm-up, lessons, your own text, free writing and a cool-down, with a different classic each day.',

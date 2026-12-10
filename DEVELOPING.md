@@ -78,6 +78,11 @@ scratch/           (ignored by git) local scratch files
 
 `shared/scenes.js` holds the outline logic (templates, where a scene is started, the scene at the caret; unit tested). A planned scene is `{id, title, note, ch}` in `doc.scenes`; the place it begins is a block carrying `sc: <scene id>`, which `domToBlocks` keeps only while that scene exists and only on the first block that has it (Enter copies attributes). `validate` drops marks that point nowhere and `serializeDraft` writes them. `renderer/scenes.js` is the panel and the dot rail and talks to the app through `window.QuireHost`. `shared/journal-prompts.js` and `renderer/prompts.js` are the prompts. The Android build leaves the scene panel and prompts out (`mobile/build-web.js`), but keeps the marks in the data.
 
+
+## Paragraph marks
+
+A block can carry `st` 1, 2 or 3 (needs work, needs review, done). `validate` accepts only those values and `serializeDraft` writes them through `blockOut`. In the page the mark is a `data-st` attribute: `domToBlocks` reads it, `blocksToHtml` writes it, and `drawMarks` draws a bar (`.smark`) in the `#noteMarks` layer at the left of each marked block, so the bars are never clipped by the line-focus masks. Enter copies attributes onto the new paragraph, so `fixSplitMark` runs after every `insertParagraph` and leaves the mark on the original only. `body.mk-typing` (set on keydown, cleared 1.4 s after the last key) hides the bars while writing. Marks are undone with the text because they are part of the block JSON the history stores. Exports ignore `st`. The code lives in `app.js` (not a module) so Android gets the Mark button and the bars too.
+
 ## Typing practice
 
 Optional desktop module, hidden until `practice` is on in Settings. Logic is in `shared/practice-core.js` (levels, block generation, stats, streaks; unit tested) with word lists in `shared/practice-words.js`; the panel is `renderer/practice.js` and `practice.css`. It talks to the app only through `window.QuireHost` (prefs, save, toast, chapter text). Keys are matched by `KeyboardEvent.code` so any layout works; labels come from `navigator.keyboard.getLayoutMap()` with a US fallback. The Android build leaves the module out (`mobile/build-web.js`).

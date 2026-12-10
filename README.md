@@ -113,6 +113,11 @@ Markdown shortcuts work while you type: `# ` at the start of a line makes a head
 * **Scenes (books).** Open Chapters, then Scenes, to plan the scenes of your book in order, or start from an outline (three acts, hero's journey, fifteen beats). Each scene is a dot at the right edge of the page: hover it to read the scene, click it to go to where it begins, or, if you have not written it yet, to start it in its place in the chapter. Started scenes are filled in and the dot for the scene you are in is highlighted. The outline is stored in the book, never exported, and can be switched off in Settings, General. Desktop only for now.
 * **Journal prompts.** In a journal, Prompt in the menu offers a starting question. Another gives a different one, Use it puts it at the top of the entry in italics with the cursor below it.
 
+
+## Paragraph marks
+
+Press **Ctrl+M** in a paragraph (or select several) to mark it: needs work (amber), needs review (blue), done (green), then back to no mark. The mark is a thin bar in the margin that steps aside while you type and returns when you pause; Review mode shows the bars at full strength and dims what is done. **Ctrl+Shift+M** jumps to the next paragraph that needs work or review, across chapters, and the Chapters panel shows the counts for each chapter and a Next marked paragraph button. There is also a Mark button in the formatting bar. Marks are saved in the file, never exported or counted, and the bars can be switched off in Settings, General (the marks stay). Android has the Mark button and shows the bars too.
+
 ## Typing practice
 
 Optional, and off until you switch it on in Settings, Practice. A Practice button then appears in the menu.

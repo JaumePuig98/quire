@@ -162,6 +162,7 @@
         }
         const blk = { t: BLOCK_TYPES[b.t] === 1 ? b.t : 'p', runs };
         if (typeof b.sc === 'string' && ID_RE.test(b.sc)) blk.sc = b.sc; // where a planned scene begins (never exported)
+        if (b.st === 1 || b.st === 2 || b.st === 3) blk.st = b.st; // the writer's mark: 1 needs work, 2 needs review, 3 done (never exported)
         blocks.push(blk);
       }
       const ch = { id, title: str(c.title), blocks: blocks.length ? blocks : [{ t: 'p', runs: [] }] };
@@ -209,6 +210,12 @@
     try { doc = JSON.parse(text); } catch (e) { throw new Error('This file is damaged or is not a .draft document.'); }
     return validate(doc);
   }
+  function blockOut(b) {
+    const o = { t: b.t, runs: normalizeRuns(b.runs) };
+    if (b.sc) o.sc = b.sc;
+    if (b.st === 1 || b.st === 2 || b.st === 3) o.st = b.st;
+    return o;
+  }
   // One block per line, so version control (git) shows readable diffs.
   function serializeDraft(doc) {
     const head = { format: FORMAT, version: VERSION, id: doc.id, title: doc.title || '', created: doc.created, modified: doc.modified };
@@ -216,7 +223,7 @@
     if (doc.kind === 'text' || doc.kind === 'journal') head.kind = doc.kind;
     if (doc.kind === 'journal') { if (DATE_FMTS.indexOf(doc.dateFmt) > 0) head.dateFmt = doc.dateFmt; if (TIME_FMTS.indexOf(doc.timeFmt) > 0) head.timeFmt = doc.timeFmt; }
     const chapters = doc.chapters.map((c) => {
-      const blocks = c.blocks.map((b) => '    ' + JSON.stringify(b.sc ? { t: b.t, runs: normalizeRuns(b.runs), sc: b.sc } : { t: b.t, runs: normalizeRuns(b.runs) })).join(',\n');
+      const blocks = c.blocks.map((b) => '    ' + JSON.stringify(blockOut(b))).join(',\n');
       return '  {\n   "id": ' + JSON.stringify(c.id) + ', "title": ' + JSON.stringify(c.title) + (c.at ? ', "at": ' + JSON.stringify(c.at) : '') + (c.nonum ? ', "nonum": true' : '') + (c.memo ? ', "memo": ' + JSON.stringify(c.memo) : '') + (c.goal > 0 ? ', "goal": ' + (c.goal | 0) : '') + ',\n   "blocks": [\n' + blocks + '\n   ]\n  }';
     });
     const used = usedNoteIds(doc);

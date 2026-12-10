@@ -19,6 +19,7 @@
   introSeen: true, // set to false only on a first install (no settings file yet), so updates never show the first-run hint
   caret: 'bar', caretBlink: true, fadeReach: 100, names: true, sprintMin: 20, // caret: bar | block | underline; fadeReach in % of the default fade; names: Tab completes names
   glow: true, glowStrength: 100, glowColor: 'accent', // strength in % of the default; color: accent (follows the accent color), a color name or white
+  markBars: true, // the thin status bars in the margin of marked paragraphs
   sceneRail: true, // the column of scene dots beside the page, when a book has planned scenes
   practice: false, // typing practice, off until it is switched on
   practiceMinutes: 10, practiceRemind: true, practiceLang: 'en', practiceHideKb: false,

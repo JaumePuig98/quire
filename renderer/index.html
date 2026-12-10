@@ -70,6 +70,7 @@
   <button type="button" data-cmd="break" title="Scene break (Ctrl+Shift+Enter)">*&nbsp;*&nbsp;*<span class="hint">Ctrl+Shift+Enter</span></button>
   <span class="sep"></span>
   <button type="button" data-cmd="note" title="Add a note to the selected text (Ctrl+Alt+M)">Note<span class="hint">Ctrl+Alt+M</span></button>
+  <button type="button" data-cmd="mark" title="Mark this paragraph: needs work, needs review, done (Ctrl+M). Never exported.">Mark<span class="hint">Ctrl+M</span></button>
 </aside>
 <button type="button" id="fmtToggle" aria-controls="fmtbar" aria-expanded="true" title="Hide the formatting bar (Ctrl+/)"></button>
 </div>
@@ -117,6 +118,7 @@
   <ol id="chapterList"></ol>
   <p id="bookTotal" class="small" aria-live="polite"></p>
   <button type="button" id="addChapter" class="wide">Add chapter</button>
+  <button type="button" id="mkNext" class="wide" title="Jump to the next paragraph marked as needing work or review (Ctrl+Shift+M). Marks are never exported." hidden>Next marked paragraph</button>
   <button type="button" id="scOpen" class="wide" title="Plan the scenes of your book and jump between them" hidden>Scenes</button>
   <button type="button" id="nbOpen" class="wide" title="Notes about the world of your book: places, people, customs. Never exported. (Ctrl+K)">Notebook</button>
   <p class="small" id="outlineHelp">Click a chapter to open it. Chapters become new pages in Word and PDF exports. The # button hides a chapter's page numbers (its pages are still counted); the title page is never numbered or counted.</p>
@@ -280,6 +282,7 @@
         <label class="check" data-info="Saving also writes a Word copy (.docx) next to the book. Edit it on your phone in Google Docs; next time Quire shows the changes for you to review before importing them."><input type="checkbox" data-pref="companion"> Keep a Word copy next to the book</label>
         <label class="check" data-info="A short greeting when the app opens and a cheer when you reach your daily goal or a chapter target, at most once a day each."><input type="checkbox" data-pref="friendly"> Friendly messages</label>
         <label class="check" data-info="Pasting keeps bold, italic, underline, headings and quotes, and drops other formatting. Ctrl+Shift+V always pastes plain text."><input type="checkbox" data-pref="richPaste"> Keep bold, italic and headings when pasting</label>
+        <label class="check" data-info="Ctrl+M marks the paragraph you are in: needs work, needs review, or done. The mark is a thin bar in the margin that steps aside while you type. Marks are saved in the file and never exported."><input type="checkbox" data-pref="markBars"> Show paragraph marks in the margin</label>
         <label class="check" data-info="When a book has planned scenes, a column of dots at the edge of the page shows them. Hover a dot to see the scene, click it to go there."><input type="checkbox" data-pref="sceneRail"> Show the scene dots beside the page</label>
         <div class="row"><span>Spellcheck language</span><select id="spellA" aria-label="Spellcheck language"></select></div>
         <div class="row"><span>Also check</span><select id="spellB" aria-label="Second spellcheck language"></select></div>
@@ -293,7 +296,7 @@
       </section>
       </div>
     </div>
-    <p class="small st-keys">Ctrl+Alt+M note &middot; Ctrl+Shift+O chapters &middot; Ctrl+J next placeholder<br>Ctrl+Shift+T sprint &middot; Win+H dictate &middot; F11 full screen</p>
+    <p class="small st-keys">Ctrl+Alt+M note &middot; Ctrl+Shift+O chapters &middot; Ctrl+J next placeholder<br>Ctrl+M mark paragraph &middot; Ctrl+Shift+M next marked &middot; Ctrl+Shift+T sprint &middot; Win+H dictate &middot; F11 full screen</p>
   </div>
 </div>
 

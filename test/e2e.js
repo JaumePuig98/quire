@@ -797,7 +797,7 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       await page.check('[data-pref=fmtHints]');
       for (const id of ['bold', 'italic', 'underline']) await page.uncheck('[data-fmt=' + id + ']');
       ok(await page.evaluate(() => { const seps = [...document.querySelectorAll('#fmtbar .sep:not(.touchonly)')]; return seps[0].hidden && !seps[1].hidden; }), 'a divider with nothing before it is hidden');
-      for (const id of ['h1', 'h2', 'break', 'note']) await page.uncheck('[data-fmt=' + id + ']');
+      for (const id of ['h1', 'h2', 'break', 'note', 'mark']) await page.uncheck('[data-fmt=' + id + ']');
       ok(await page.evaluate(() => document.querySelector('#fmtdock').hidden), 'with every button hidden the bar goes away');
       await page.keyboard.press('Escape');
       await page.click('#editor'); await page.keyboard.type('A line to quote.', { delay: 4 });
@@ -1072,6 +1072,50 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       await page.evaluate(() => { const c = document.querySelector('[data-pref=practice]'); c.checked = true; c.click(); });
       await page.waitForTimeout(150);
       ok(await page.evaluate(() => document.querySelector('#btnPractice').hidden), 'switching practice off hides its button again');
+    }
+    {
+      // status marks: Ctrl+M cycles, Enter does not copy the mark, the outline counts them, Ctrl+Shift+M finds the next one
+      await page.keyboard.press('Control+n');
+      await page.waitForSelector('#tplDlg:not([hidden])');
+      await page.click('#tplList button:has-text("Blank book")'); await page.waitForTimeout(300);
+      await page.click('#editor'); await page.keyboard.type('First paragraph.'); await page.keyboard.press('Enter');
+      await page.keyboard.type('Second paragraph.'); await page.keyboard.press('Enter'); await page.keyboard.type('Third paragraph.');
+      const sts = () => page.evaluate(() => [...document.querySelectorAll('#editor > *')].map((e) => e.dataset.st || '0').join());
+      await page.keyboard.press('Control+m'); await page.waitForTimeout(100);
+      ok((await sts()) === '0,0,1', 'Ctrl+M marks the paragraph as needing work');
+      ok(await page.evaluate(() => document.querySelectorAll('#noteMarks .smark.s1').length === 1), 'the mark shows as a bar in the margin');
+      await page.keyboard.press('Control+m'); await page.waitForTimeout(100);
+      ok((await sts()) === '0,0,2', 'Ctrl+M again: needs review');
+      await page.keyboard.press('Control+m'); await page.keyboard.press('Control+m'); await page.waitForTimeout(100);
+      ok((await sts()) === '0,0,0', 'and round to no mark');
+      await page.keyboard.press('Control+m'); await page.keyboard.press('Enter'); await page.keyboard.type('Fourth.'); await page.waitForTimeout(100);
+      ok((await sts()) === '0,0,1,0', 'Enter does not copy the mark onto the new paragraph');
+      await page.keyboard.press('ArrowUp'); await page.keyboard.press('Home'); await page.keyboard.press('Enter'); await page.waitForTimeout(100);
+      ok((await sts()) === '0,0,0,1,0', 'Enter at the start of a marked paragraph keeps the mark on the text');
+      // a selection across paragraphs marks them all, and undo takes it back
+      await page.keyboard.press('Control+a'); await page.keyboard.press('Control+m'); await page.waitForTimeout(100);
+      ok((await sts()) === '1,1,1,1,1', 'a selection marks every paragraph in it');
+      await page.keyboard.press('Control+z'); await page.waitForTimeout(100);
+      ok((await sts()) !== '1,1,1,1,1', 'undo takes a mark back');
+      // the mark is in the document and in the outline, not in an export
+      await page.evaluate(() => window.__app.syncFromDom());
+      ok(await page.evaluate(() => window.__app.doc.chapters[window.__app.cur].blocks.some((b) => b.st === 1)), 'the mark is part of the document');
+      await page.evaluate(() => document.querySelector('#btnChapters').click()); await page.waitForTimeout(250);
+      ok(await page.evaluate(() => /need/.test((document.querySelector('#chapterList .ch-marks') || {}).textContent || '') && !document.querySelector('#mkNext').hidden), 'the outline counts the marks and offers the next one');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+      await page.click('#editor'); await page.keyboard.press('Control+Home');
+      await page.keyboard.press('Control+Shift+m'); await page.waitForTimeout(500);
+      ok(await page.evaluate(() => { const s = getSelection(); let n = s.anchorNode; while (n && n.parentNode !== document.querySelector('#editor')) n = n.parentNode; return !!n && n.dataset.st === '1'; }), 'Ctrl+Shift+M jumps to the next marked paragraph');
+      // typing hides the bars, pausing brings them back
+      await page.keyboard.type('x'); await page.waitForTimeout(60);
+      ok(await page.evaluate(() => document.body.classList.contains('mk-typing')), 'the marks step aside while typing');
+      await page.waitForTimeout(1700);
+      ok(await page.evaluate(() => !document.body.classList.contains('mk-typing')), 'and return when you pause');
+      // the setting hides the bars but keeps the marks
+      await page.evaluate(() => { const c = document.querySelector('[data-pref=markBars]'); c.click(); }); await page.waitForTimeout(250);
+      ok(await page.evaluate(() => document.querySelectorAll('#noteMarks .smark').length === 0 && document.querySelectorAll('#editor [data-st]').length > 0), 'switching the bars off keeps the marks');
+      await page.evaluate(() => { document.querySelector('[data-pref=markBars]').click(); }); await page.waitForTimeout(250);
+      ok(await page.evaluate(() => document.querySelectorAll('#noteMarks .smark').length > 0), 'and back on');
     }
     ok(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors[0] : ''));
   } catch (e) {

@@ -467,6 +467,17 @@ const X = require('../exporters.js');
     console.log('ok scenes and prompts');
   }
   {
+    // paragraph status marks
+    const X = require('../exporters.js');
+    const d = D.newDoc();
+    d.chapters[0].blocks = [{ t: 'p', runs: [{ text: 'one' }], st: 1 }, { t: 'p', runs: [{ text: 'two' }], st: 3 }, { t: 'p', runs: [{ text: 'three' }], st: 9 }, { t: 'p', runs: [{ text: 'four' }] }];
+    const back = D.parseDraft(D.serializeDraft(d));
+    assert(back.chapters[0].blocks.map((b) => b.st || 0).join() === '1,3,0,0', 'status marks survive saving and an unknown one is dropped');
+    assert(/"st":1/.test(D.serializeDraft(d)) && !/"st":9/.test(D.serializeDraft(d)), 'marks are written one per block');
+    assert(!/"st"/.test(D.toMarkdown ? D.toMarkdown(back, {}) : ''), 'status marks never reach an export');
+    console.log('ok status marks');
+  }
+  {
     // typing practice
     const PC = require('../shared/practice-core.js'), PW = require('../shared/practice-words.js');
     assert(PW.en.length >= 300 && PW.es.length >= 150, 'practice word lists exist');

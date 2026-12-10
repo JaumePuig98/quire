@@ -119,7 +119,7 @@
   }
   // The formatting bar shows the buttons you chose. Hidden ones still work through their shortcuts and Markdown.
   const FMT_ITEMS = [['bold', 'Bold', 'Ctrl+B'], ['italic', 'Italic', 'Ctrl+I'], ['underline', 'Underline', 'Ctrl+U'], ['h1', 'Heading 1', 'Ctrl+1'], ['h2', 'Heading 2', 'Ctrl+2'], ['h3', 'Heading 3', 'Ctrl+3'], ['h4', 'Heading 4', 'Ctrl+4'],
-    ['quote', 'Quote', 'Ctrl+Shift+Q'], ['poem', 'Poem', 'Ctrl+Shift+P'], ['break', 'Scene break', 'Ctrl+Shift+Enter'], ['note', 'Note', 'Ctrl+Alt+M']];
+    ['quote', 'Quote', 'Ctrl+Shift+Q'], ['poem', 'Poem', 'Ctrl+Shift+P'], ['break', 'Scene break', 'Ctrl+Shift+Enter'], ['note', 'Note', 'Ctrl+Alt+M'], ['mark', 'Mark paragraph', 'Ctrl+M']];
   const headingDepth = () => Math.min(4, Math.max(2, +prefs.headingDepth || 2));
   function applyFmtItems() {
     const hide = Array.isArray(prefs.fmtHide) ? prefs.fmtHide : [];
@@ -245,6 +245,8 @@
       // where a planned scene begins: pressing Enter copies the mark onto the new paragraph, so only the first one counts
       const sc = holder.dataset && holder.dataset.sc;
       if (sc && sceneIds.has(sc) && !seenSc.has(sc)) { seenSc.add(sc); b.sc = sc; }
+      const st = +(holder.dataset && holder.dataset.st); // the writer's status mark on this paragraph
+      if (st === 1 || st === 2 || st === 3) b.st = st;
       blocks.push(b);
     };
     const hasBlockChild = (el) => Array.from(el.children).some((c) => BLOCK.has(c.tagName));
@@ -286,7 +288,7 @@
         inner += h;
       }
       const cls = D.isCite(b) ? ' class="cite"' : D.isBreak(b) ? ' class="sbreak"' : b.t === 'poem' ? ' class="poem"' : '';
-      return '<' + tag + cls + (b.sc ? ' data-sc="' + b.sc + '"' : '') + '>' + (inner || '<br>') + '</' + tag + '>';
+      return '<' + tag + cls + (b.sc ? ' data-sc="' + b.sc + '"' : '') + (b.st ? ' data-st="' + b.st + '"' : '') + '>' + (inner || '<br>') + '</' + tag + '>';
     }).join('');
   }
 
@@ -1383,6 +1385,7 @@
   }
   function command(cmd) {
     if (cmd === 'note') return addNote();
+    if (cmd === 'mark') return cycleMark();
     if (reading) return;
     if (cmd === 'break') return insertBreak();
     if (cmd === 'poem') return togglePoem();
@@ -1405,6 +1408,64 @@
     afterEdit();
   }
   function afterEdit() { commitHistory(); markDirty(); scheduleCount(); updateActive(); kick(true); layoutMarks(); }
+
+  /* ---- status marks: a quiet bar in the margin of a paragraph (1 needs work, 2 needs review, 3 done). Saved in the file, never exported. ---- */
+  let typingTimer = 0;
+  const MARK_NAMES = ['No mark', 'Needs work', 'Needs review', 'Done'];
+  const blockOf = (n) => { while (n && n.parentNode !== editor) n = n.parentNode; return n && n.nodeType === 1 ? n : null; };
+  function selectedBlocks() {
+    const sel = getSelection();
+    if (!sel.rangeCount || !editor.contains(sel.anchorNode)) return [];
+    const r = sel.getRangeAt(0), a = blockOf(r.startContainer), f = blockOf(r.endContainer);
+    if (!a || !f) return [];
+    const kids = [...editor.children];
+    const i = kids.indexOf(a); let j = kids.indexOf(f);
+    if (j > i && !r.collapsed && r.endOffset === 0) j--; // a selection that ends at the very start of a paragraph does not include it
+    return kids.slice(i, Math.max(i, j) + 1);
+  }
+  function setMark(st) {
+    if (reading || !doc) return;
+    const bl = selectedBlocks();
+    if (!bl.length) return;
+    commitHistory();
+    for (const b of bl) { if (st) b.dataset.st = String(st); else delete b.dataset.st; }
+    afterEdit();
+    clearTimeout(typingTimer); document.body.classList.remove('mk-typing'); // show the bar right away
+    toast(MARK_NAMES[st], 1100);
+  }
+  // Ctrl+M: none, needs work, needs review, done, none
+  function cycleMark() {
+    const bl = selectedBlocks();
+    if (!bl.length) return;
+    setMark(((+bl[0].dataset.st || 0) + 1) % 4);
+  }
+  // Enter copies the mark onto the new paragraph: only the original keeps it
+  function fixSplitMark() {
+    const b = currentBlock();
+    if (!b || !b.dataset.st) return;
+    const p = b.previousElementSibling;
+    if (p && p.dataset.st === b.dataset.st) { if (!p.textContent.trim() && b.textContent.trim()) delete p.dataset.st; else delete b.dataset.st; }
+  }
+  function chapterMarks(i) {
+    const c = [0, 0, 0, 0];
+    const list = i === cur && !readingBook() ? [...editor.children].map((e) => +e.dataset.st || 0) : doc.chapters[i].blocks.map((b) => b.st || 0);
+    for (const v of list) c[v]++;
+    return c;
+  }
+  // jump to the next (or previous) paragraph that needs work or review, across chapters
+  function nextFlagged(dir) {
+    if (reading || !doc) return;
+    syncFromDom();
+    const all = [];
+    doc.chapters.forEach((c, ci) => c.blocks.forEach((b, bi) => { if (b.st === 1 || b.st === 2) all.push([ci, bi]); }));
+    if (!all.length) { toast('Nothing is marked as needing work or review'); return; }
+    const at = selectedBlocks()[0], bi = at ? [...editor.children].indexOf(at) : -1;
+    const after = (p) => p[0] > cur || (p[0] === cur && p[1] > bi), before = (p) => p[0] < cur || (p[0] === cur && p[1] < bi);
+    const pick = dir < 0 ? (all.filter(before).pop() || all[all.length - 1]) : (all.find(after) || all[0]);
+    if (pick[0] !== cur) selectChapter(pick[0]);
+    window.QuireHost.openBlock(pick[1]);
+    toast(MARK_NAMES[doc.chapters[pick[0]].blocks[pick[1]].st] + (all.length > 1 ? ' (' + (all.indexOf(pick) + 1) + ' of ' + all.length + ')' : ''), 1400);
+  }
   function updateActive() {
     const set = (cmd, on) => { const b = $('[data-cmd="' + cmd + '"]'); if (b) b.classList.toggle('on', !!on); };
     if (reading || document.activeElement !== editor) return;
@@ -1533,6 +1594,7 @@
   tip.setAttribute('role', 'tooltip');
   document.body.appendChild(tip);
   let marksRaf = 0;
+  prefListeners.push(() => layoutMarks()); // the margin marks follow the setting
   function layoutMarks() {
     if (marksRaf) return;
     marksRaf = requestAnimationFrame(() => { marksRaf = 0; drawMarks(); });
@@ -1559,6 +1621,19 @@
       b.style.left = Math.min(pr.width + 14, innerWidth - pr.left - 30) + 'px';
       if (activeNote && activeNote.id === id) b.classList.add('open');
       marks.appendChild(b);
+    }
+    // status bars at the left edge of marked paragraphs
+    if (prefs.markBars !== false) {
+      for (const el of editor.children) {
+        const st = +el.dataset.st;
+        if (!(st >= 1 && st <= 3)) continue;
+        const r = el.getBoundingClientRect();
+        const bar = document.createElement('div');
+        bar.className = 'smark s' + st; bar.setAttribute('aria-hidden', 'true');
+        bar.style.top = Math.round(r.top - pr.top + 3) + 'px';
+        bar.style.height = Math.max(6, Math.round(r.height - 6)) + 'px';
+        marks.appendChild(bar);
+      }
     }
   }
   function showTip(id, el, side) {
@@ -1922,6 +1997,7 @@
     };
     step();
   }
+  { const nx = $('#mkNext'); if (nx) nx.addEventListener('click', () => { closeOutline(); nextFlagged(1); }); }
   $('#readListen').addEventListener('click', () => { if (speaking) speakStop(); else speakStart(); });
 
   /* ============================ chapters ============================ */
@@ -1941,6 +2017,7 @@
   const hostRender = [];
   function renderOutline() {
     renderOutlineList();
+    { const nx = $('#mkNext'); if (nx) nx.hidden = !doc.chapters.some((c, i) => { const m = chapterMarks(i); return m[1] + m[2] > 0; }); }
     hostRender.forEach((f) => { try { f(); } catch (e) { /* a listener must not stop the others */ } });
   }
   function renderOutlineList() {
@@ -2000,6 +2077,19 @@
       const uw = unitWord().toLowerCase();
       tools.querySelectorAll('button').forEach((b) => { b.title = b.title.replace('chapter', uw); if (b.getAttribute('aria-label')) b.setAttribute('aria-label', b.getAttribute('aria-label').replace('chapter', uw)); });
       li.append(top, tools);
+      const cm = chapterMarks(i);
+      if (cm[1] + cm[2] + cm[3]) {
+        const row = document.createElement('div'); row.className = 'ch-marks';
+        const parts = [[1, cm[1], 'need work'], [2, cm[2], 'need review'], [3, cm[3], 'done']].filter((x) => x[1]);
+        row.setAttribute('aria-label', 'Marked paragraphs: ' + parts.map((x) => x[1] + ' ' + (x[0] === 2 && x[1] === 1 ? 'needs review' : x[0] === 1 && x[1] === 1 ? 'needs work' : x[2])).join(', '));
+        for (const x of parts) {
+          const sp = document.createElement('span'); sp.className = 's' + x[0];
+          const dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true');
+          sp.append(dot, document.createTextNode(x[1] + ' ' + (x[1] === 1 && x[0] !== 3 ? (x[0] === 1 ? 'needs work' : 'needs review') : x[2])));
+          row.appendChild(sp);
+        }
+        li.appendChild(row);
+      }
       if (memoOpen === c.id) {
         const box = document.createElement('div'); box.className = 'ch-memo';
         const ta = document.createElement('textarea'); ta.maxLength = 100000; ta.value = c.memo || ''; ta.rows = 4;
@@ -2641,7 +2731,8 @@
     const k = e.key.toLowerCase();
     if (!ctrl && !e.altKey && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) {
       hideChrome();
-      document.body.classList.add('typing');
+      document.body.classList.add('typing', 'mk-typing'); // the margin marks step aside while you write and return when you pause
+      clearTimeout(typingTimer); typingTimer = setTimeout(() => document.body.classList.remove('mk-typing'), 1400);
       if (document.activeElement === editor) document.body.classList.add('ptrhide');
     }
     if (e.key === 'F11') { e.preventDefault(); window.api.toggleFullscreen(); return; }
@@ -2696,6 +2787,7 @@
       case '/': e.preventDefault(); savePrefs({ fmtbar: prefs.fmtbar === false }); break;
       case 'enter': if (shift) { e.preventDefault(); insertBreak(); } break;
       case 'j': e.preventDefault(); jumpPlaceholder(shift ? -1 : 1); break;
+      case 'm': e.preventDefault(); if (shift) nextFlagged(1); else cycleMark(); break;
       case 't': if (shift) { e.preventDefault(); startSprint(); } break;
       case 'pagedown': e.preventDefault(); selectChapter(cur + 1); break;
       case 'pageup': e.preventDefault(); selectChapter(cur - 1); break;
@@ -2871,6 +2963,7 @@
       else if (e.data === '*' || e.data === '_') markdownInline(e.data);
     }
     if (touchUI && !reading) { hideChrome(); document.body.classList.add('typing'); }
+    if (e.inputType === 'insertParagraph') fixSplitMark();
     refreshCite();
     scheduleHistory();
     if (!editor.firstChild || editor.innerHTML === '<br>') { editor.innerHTML = '<p><br></p>'; placeCaretAtEnd(); }
