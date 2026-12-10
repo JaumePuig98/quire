@@ -277,7 +277,7 @@ const safeName = (s) => {
 ipcMain.on('init:get', (e) => {
   let open = null;
   const argvFile = fileFromArgv(process.argv);
-  if (argvFile) open = readDoc(argvFile);
+  if (argvFile) open = rememberOpened(readDoc(argvFile));
   let recovery = null;
   if (!open) {
     try { recovery = fs.readFileSync(recoveryFile(), 'utf8'); } catch (err) { /* none */ }
@@ -301,6 +301,12 @@ async function readAny(p) {
     return { path: p, text: D.serializeDraft(doc), imported: true };
   } catch (err) { return { path: p, error: 'Could not import ' + path.basename(p) + '. The file is damaged or is not a Word document.' }; }
 }
+// Opening a file makes it the one Quire comes back to (not only saving), so the last book you opened is the one you get on restart.
+// Word imports are skipped: they are not a Quire file until saved.
+function rememberOpened(r) {
+  if (r && r.path && !r.error && !r.imported) addRecent(r.path);
+  return r;
+}
 ipcMain.handle('doc:open-dialog', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: 'Open',
@@ -308,9 +314,9 @@ ipcMain.handle('doc:open-dialog', async () => {
     filters: [{ name: 'Documents', extensions: ['draft', 'md', 'markdown', 'txt', 'docx'] }, { name: 'All files', extensions: ['*'] }],
   });
   if (r.canceled || !r.filePaths.length) return null;
-  return readAny(r.filePaths[0]);
+  return rememberOpened(await readAny(r.filePaths[0]));
 });
-ipcMain.handle('doc:open-path', (e, p) => readAny(p));
+ipcMain.handle('doc:open-path', async (e, p) => rememberOpened(await readAny(p)));
 
 /* ---- the app's own file browser ---- */
 const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);

@@ -226,6 +226,21 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       ok(imp.n === 2 && imp.t[0] === 'Alpha' && imp.t[1] === 'Beta', 'a Word file opens with one chapter per Heading 1');
       ok(await page.evaluate(() => !window.__app.doc.title || true) && (await page.title()).includes('Quire'), 'an imported file is not tied to the .docx (Save makes a .draft)');
 
+      // the last file opened (not only saved) is the one the app returns to; a Word import is not
+      {
+        const D2 = require('../shared/doc.js');
+        const mk = (n) => { const d = D2.newDoc(); d.title = n; const f = path.join(tmp, n + '.draft'); fs.writeFileSync(f, D2.serializeDraft(d)); return f; };
+        const b1 = mk('book-one'), b2 = mk('book-two');
+        await page.evaluate(async (p) => { await window.__app.openResult(await window.api.openPath(p)); }, b1);
+        await page.evaluate(async (p) => { await window.__app.openResult(await window.api.openPath(p)); }, b2);
+        await page.waitForTimeout(300);
+        const saved = JSON.parse(fs.readFileSync(path.join(tmp, 'ud', 'settings.json'), 'utf8'));
+        ok(saved.lastPath === b2 && saved.recent[0] === b2 && saved.recent.includes(b1), 'opening a file makes it the one remembered for the next start');
+        await page.evaluate(async (p) => { await window.__app.openResult(await window.api.openPath(p)); }, wf);
+        const after = JSON.parse(fs.readFileSync(path.join(tmp, 'ud', 'settings.json'), 'utf8'));
+        ok(after.lastPath === b2, 'a Word import does not replace the remembered file');
+      }
+
       // compile: two of two chapters, then only the second, with a title page
       const out1 = path.join(tmp, 'compiled.md');
       await page.evaluate(async (o) => { const A = window.__app; A.doc.title = 'Imported Book'; A.doc.author = 'Pat Writer'; await window.api.exportDoc({ format: 'md', doc: A.doc, suggested: 'x', path: o, opts: { titlePage: true, author: 'Pat Writer', chapterIds: [A.doc.chapters[1].id] } }); }, out1);

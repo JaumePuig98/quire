@@ -142,6 +142,9 @@
     savePrefs();
   }
 
+  // opening a file (not only saving) makes it the one Quire comes back to; Word imports are not a Quire file until saved
+  function rememberOpened(r) { if (r && r.path && !r.error && !r.imported) addRecent(r.path); return r; }
+
   /* ---------- messages in the page: Android has no native dialog for these ---------- */
   function ask(message, detail, buttons) {
     return new Promise((resolve) => {
@@ -240,11 +243,11 @@
   const api = {
     init: () => initData,
     setPrefs: (p) => { if (!p || typeof p !== 'object') return; for (const k of Object.keys(p)) if (k in Defaults) prefs[k] = p[k]; prefs.companion = false; savePrefs(); },
-    openDialog: async () => { const p = await Files.pick({ mode: 'open' }); return p && p.uri ? readAny(mkPath(p.uri, p.name)) : null; },
+    openDialog: async () => { const p = await Files.pick({ mode: 'open' }); return p && p.uri ? rememberOpened(await readAny(mkPath(p.uri, p.name))) : null; },
     pickNative: null,
     fsList: async () => ({ dir: '', entries: [] }), fsMkdir: async () => ({ ok: false }), fsExists: async () => true, fsRemember: () => {},
     pathForFile: () => '',
-    openPath: (p) => readAny(p),
+    openPath: async (p) => rememberOpened(await readAny(p)),
     save: async ({ path, text, force }) => {
       try {
         if (!path) return null;
