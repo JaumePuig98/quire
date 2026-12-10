@@ -14,6 +14,7 @@
     '1.7.0': 'New in 1.7: a Notebook for your book. Press Ctrl+K to search and keep notes about places, people and customs in a panel beside your writing. Pages are never exported or counted.',
     '1.7.1': 'New in 1.7.1: pick which buttons show in the formatting bar, and use headings down to level 4 (Ctrl+3, Ctrl+4, ###) by choosing 3 or 4 levels in Settings. Quote, Poem and Scene break start hidden.',
     '1.8.0': 'New in 1.8: the chapter title now shows above your text, one name shared with the chapter menu, and every chapter can have a private note in the menu. Notes are never exported or counted.',
+    '1.12.0': 'New in 1.12: plan the scenes of a book and see them as dots beside the page, click one to start writing it in its place. Journals get prompts for days you do not know where to begin.',
     '1.11.1': 'New in 1.11.1: fixes the Android app, where opening and saving files, the version number and updates could not reach the phone. Nothing changes on Windows or Linux.',
     '1.11.0': 'New in 1.11: typing practice now runs as a daily session of 5 to 30 minutes: warm-up, lessons, your own text, free writing and a cool-down, with a different classic each day.',
     '1.10.1': 'New in 1.10.1: the typing practice dropdowns now follow the light and dark themes, so their text is readable in the dark theme.',

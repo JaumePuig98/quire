@@ -108,6 +108,11 @@ Markdown shortcuts work while you type: `# ` at the start of a line makes a head
 
 ![Spacing settings](docs/settings.png)
 
+## Scenes and journal prompts
+
+* **Scenes (books).** Open Chapters, then Scenes, to plan the scenes of your book in order, or start from an outline (three acts, hero's journey, fifteen beats). Each scene is a dot at the right edge of the page: hover it to read the scene, click it to go to where it begins, or, if you have not written it yet, to start it in its place in the chapter. Started scenes are filled in and the dot for the scene you are in is highlighted. The outline is stored in the book, never exported, and can be switched off in Settings, General. Desktop only for now.
+* **Journal prompts.** In a journal, Prompt in the menu offers a starting question. Another gives a different one, Use it puts it at the top of the entry in italics with the cursor below it.
+
 ## Typing practice
 
 Optional, and off until you switch it on in Settings, Practice. A Practice button then appears in the menu.

@@ -29,6 +29,8 @@
   }
   // A notebook page: something to remember about the world of a book (a place, a person, a custom). Never exported.
   function newPage() { return { id: uid(), title: '', cat: '', text: '' }; }
+  // A planned scene of a book's outline. Never exported.
+  function newScene(title, note) { return { id: uid(), title: title || '', note: note || '', ch: '' }; }
   // A journal entry is a chapter with the moment it was started (ISO time) and an optional title.
   function newEntry(when) {
     const c = newChapter();
@@ -158,7 +160,9 @@
           if (typeof r.n === 'string' && ID_RE.test(r.n)) run.n = r.n;
           runs.push(run);
         }
-        blocks.push({ t: BLOCK_TYPES[b.t] === 1 ? b.t : 'p', runs });
+        const blk = { t: BLOCK_TYPES[b.t] === 1 ? b.t : 'p', runs };
+        if (typeof b.sc === 'string' && ID_RE.test(b.sc)) blk.sc = b.sc; // where a planned scene begins (never exported)
+        blocks.push(blk);
       }
       const ch = { id, title: str(c.title), blocks: blocks.length ? blocks : [{ t: 'p', runs: [] }] };
       if (typeof c.at === 'string' && !isNaN(Date.parse(c.at))) ch.at = c.at;
@@ -178,6 +182,19 @@
         (out.notebook || (out.notebook = [])).push({ id, title: str(p.title).slice(0, 300), cat: str(p.cat).slice(0, 80), text: str(p.text).slice(0, 500000) });
       }
     }
+    if (Array.isArray(doc.scenes)) {
+      // the planned scenes of a book: an ordered outline. ch is the chapter a scene belongs to (or '' while undecided)
+      const sids = new Set(), chIds = new Set(out.chapters.map((c) => c.id));
+      for (const sc of doc.scenes.slice(0, 1000)) {
+        if (!sc || typeof sc !== 'object') continue;
+        let id = typeof sc.id === 'string' && ID_RE.test(sc.id) ? sc.id : uid();
+        while (sids.has(id)) id = uid();
+        sids.add(id);
+        (out.scenes || (out.scenes = [])).push({ id, title: str(sc.title).slice(0, 300), note: str(sc.note).slice(0, 2000), ch: typeof sc.ch === 'string' && chIds.has(sc.ch) ? sc.ch : '' });
+      }
+      // an anchor that points at a scene that no longer exists is only a stray mark
+      for (const c of out.chapters) for (const b of c.blocks) if (b.sc && !sids.has(b.sc)) delete b.sc;
+    } else for (const c of out.chapters) for (const b of c.blocks) delete b.sc;
     if (doc.notes && typeof doc.notes === 'object') {
       for (const id of Object.keys(doc.notes)) {
         const n = doc.notes[id];
@@ -199,7 +216,7 @@
     if (doc.kind === 'text' || doc.kind === 'journal') head.kind = doc.kind;
     if (doc.kind === 'journal') { if (DATE_FMTS.indexOf(doc.dateFmt) > 0) head.dateFmt = doc.dateFmt; if (TIME_FMTS.indexOf(doc.timeFmt) > 0) head.timeFmt = doc.timeFmt; }
     const chapters = doc.chapters.map((c) => {
-      const blocks = c.blocks.map((b) => '    ' + JSON.stringify({ t: b.t, runs: normalizeRuns(b.runs) })).join(',\n');
+      const blocks = c.blocks.map((b) => '    ' + JSON.stringify(b.sc ? { t: b.t, runs: normalizeRuns(b.runs), sc: b.sc } : { t: b.t, runs: normalizeRuns(b.runs) })).join(',\n');
       return '  {\n   "id": ' + JSON.stringify(c.id) + ', "title": ' + JSON.stringify(c.title) + (c.at ? ', "at": ' + JSON.stringify(c.at) : '') + (c.nonum ? ', "nonum": true' : '') + (c.memo ? ', "memo": ' + JSON.stringify(c.memo) : '') + (c.goal > 0 ? ', "goal": ' + (c.goal | 0) : '') + ',\n   "blocks": [\n' + blocks + '\n   ]\n  }';
     });
     const used = usedNoteIds(doc);
@@ -211,6 +228,7 @@
       Object.keys(head).map((k) => ' ' + JSON.stringify(k) + ': ' + JSON.stringify(head[k])).join(',\n') +
       ',\n "chapters": [\n' + chapters.join(',\n') + '\n ]' +
       (doc.notebook && doc.notebook.length ? ',\n "notebook": [\n' + doc.notebook.map((p) => '  ' + JSON.stringify({ id: p.id, title: p.title || '', cat: p.cat || '', text: p.text || '' })).join(',\n') + '\n ]' : '') +
+      (doc.scenes && doc.scenes.length ? ',\n "scenes": [\n' + doc.scenes.map((x) => '  ' + JSON.stringify({ id: x.id, title: x.title || '', note: x.note || '', ch: x.ch || '' })).join(',\n') + '\n ]' : '') +
       ',\n "notes": {' +
       (noteLines.length ? '\n' + noteLines.join(',\n') + '\n ' : '') + '}\n}\n'
     );
@@ -400,7 +418,7 @@
   }
 
   return {
-    FORMAT, VERSION, KINDS, DATE_FMTS, TIME_FMTS, slugify, uid, now, newDoc, newChapter, newEntry, newPage, stamp, stampFor, dayKey, chapterLabel, blockText, isCite, countWords, countDoc, normalizeRuns, poemLines, isBreak, validate,
+    FORMAT, VERSION, KINDS, DATE_FMTS, TIME_FMTS, slugify, uid, now, newDoc, newChapter, newEntry, newPage, newScene, stamp, stampFor, dayKey, chapterLabel, blockText, isCite, countWords, countDoc, normalizeRuns, poemLines, isBreak, validate,
     parseDraft, serializeDraft, usedNoteIds, orderedNotes, headingPlan, forExport, blockLevel,
     toMarkdown, toPlainText, fromMarkdown, parseInlineMd,
   };

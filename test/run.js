@@ -443,6 +443,30 @@ const X = require('../exporters.js');
   }
 
   {
+    // planned scenes and journal prompts
+    const SC = require('../shared/scenes.js'), JP = require('../shared/journal-prompts.js');
+    assert(SC.TEMPLATES.length >= 3 && SC.TEMPLATES.every((t) => t.scenes.length >= 8 && t.scenes.every((x) => x[0] && x[1])), 'outline templates are complete');
+    assert(![].concat(...SC.TEMPLATES.map((t) => t.scenes.flat())).some((x) => /\u2014/.test(x)), 'no em dash in outline templates');
+    assert(JP.all.length >= 50 && new Set(JP.all).size === JP.all.length && !JP.all.some((x) => /\u2014/.test(x)), 'prompts are many, distinct and have no em dash');
+    const seen = []; for (let i = 0; i < JP.all.length; i++) seen.push(JP.pick(seen));
+    assert(new Set(seen).size === JP.all.length, 'every prompt is offered once before any repeats');
+    const d = D.newDoc(); d.chapters.push(D.newChapter()); SC.addTemplate(d, 'three-act');
+    const ids = d.scenes.map((x) => x.id);
+    SC.place(d, ids[2], 0); SC.place(d, ids[0], 0); SC.place(d, ids[1], 0);
+    assert(d.chapters[0].blocks.map((b) => ids.indexOf(b.sc)).join() === '0,1,2', 'scenes are placed in outline order whatever order they were started in');
+    SC.place(d, ids[5], 1);
+    assert(SC.sceneAt(d, 1, 0) === ids[5] && SC.sceneAt(d, 0, 1) === ids[1], 'the scene at the caret is the last one begun before it');
+    d.chapters[0].blocks[1].runs = [{ text: 'Some text.' }];
+    const back = D.parseDraft(D.serializeDraft(d));
+    assert(back.scenes.length === d.scenes.length && back.chapters[0].blocks.map((b) => b.sc || '').join() === d.chapters[0].blocks.map((b) => b.sc || '').join(), 'scenes and their marks survive saving and opening');
+    assert(!/"sc"/.test(D.toMarkdown ? D.toMarkdown(back, {}) : ''), 'scene marks never reach an export');
+    SC.move(d, ids[0], 1); assert(d.scenes[1].id === ids[0], 'a scene can move');
+    SC.remove(d, ids[0]); assert(!d.chapters[0].blocks.some((b) => b.sc === ids[0]) && d.chapters[0].blocks.length === 3, 'deleting a scene removes its mark and keeps the text');
+    const stray = D.newDoc(); stray.chapters[0].blocks[0].sc = 'abcd1234';
+    assert(!D.parseDraft(D.serializeDraft(stray)).chapters[0].blocks[0].sc, 'a mark without a scene is dropped');
+    console.log('ok scenes and prompts');
+  }
+  {
     // typing practice
     const PC = require('../shared/practice-core.js'), PW = require('../shared/practice-words.js');
     assert(PW.en.length >= 300 && PW.es.length >= 150, 'practice word lists exist');

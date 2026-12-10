@@ -74,6 +74,10 @@ scratch/           (ignored by git) local scratch files
 * Exports use their own standard spacing, independent of the on-screen spacing settings.
 * Chromium ignores `counter-reset: page`, so the PDF title page is printed separately and merged with `pdf-lib`.
 
+## Scenes and journal prompts
+
+`shared/scenes.js` holds the outline logic (templates, where a scene is started, the scene at the caret; unit tested). A planned scene is `{id, title, note, ch}` in `doc.scenes`; the place it begins is a block carrying `sc: <scene id>`, which `domToBlocks` keeps only while that scene exists and only on the first block that has it (Enter copies attributes). `validate` drops marks that point nowhere and `serializeDraft` writes them. `renderer/scenes.js` is the panel and the dot rail and talks to the app through `window.QuireHost`. `shared/journal-prompts.js` and `renderer/prompts.js` are the prompts. The Android build leaves the scene panel and prompts out (`mobile/build-web.js`), but keeps the marks in the data.
+
 ## Typing practice
 
 Optional desktop module, hidden until `practice` is on in Settings. Logic is in `shared/practice-core.js` (levels, block generation, stats, streaks; unit tested) with word lists in `shared/practice-words.js`; the panel is `renderer/practice.js` and `practice.css`. It talks to the app only through `window.QuireHost` (prefs, save, toast, chapter text). Keys are matched by `KeyboardEvent.code` so any layout works; labels come from `navigator.keyboard.getLayoutMap()` with a US fallback. The Android build leaves the module out (`mobile/build-web.js`).

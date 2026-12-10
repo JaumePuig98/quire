@@ -961,6 +961,50 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       ok((await lab()) === before, 'and changes back');
     }
     {
+      // planned scenes: a dot for each, started in order wherever they are clicked; and journal prompts
+      await page.keyboard.press('Control+n');
+      await page.waitForSelector('#tplDlg:not([hidden])');
+      await page.click('#tplList button:has-text("Blank book")'); await page.waitForTimeout(300);
+      ok(await page.evaluate(() => document.querySelector('#btnPrompt').hidden && document.querySelector('#sceneRail').hidden), 'a book without scenes shows no dots and no prompt button');
+      await page.click('#btnChapters'); await page.waitForTimeout(150);
+      ok(await page.evaluate(() => !document.querySelector('#scOpen').hidden), 'a book offers Scenes');
+      await page.click('#scOpen'); await page.waitForTimeout(150);
+      await page.selectOption('#scTplSel', 'three-act'); await page.click('#scTplGo'); await page.waitForTimeout(250);
+      ok(await page.evaluate(() => document.querySelectorAll('#sceneRail .dot').length === 10 && !document.querySelector('#sceneRail').hidden), 'an outline adds a dot for each scene');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+      ok(await page.evaluate(() => document.querySelector('#scenes').hidden), 'Escape closes the scenes panel');
+      await page.click('#sceneRail .dot:nth-child(3)'); await page.waitForTimeout(300);
+      await page.keyboard.type('The phone rang at midnight.');
+      await page.click('#sceneRail .dot:nth-child(1)'); await page.waitForTimeout(300);
+      await page.keyboard.type('Opening line.');
+      const order = await page.evaluate(() => { window.QuireHost.snapshot(); const d = window.QuireHost.doc(); return d.chapters[0].blocks.filter((b) => b.sc).map((b) => window.Scenes.find(d, b.sc) + ':' + b.runs.map((r) => r.text).join('')).join('|'); });
+      ok(order === '0:Opening line.|2:The phone rang at midnight.', 'clicking dots starts each scene in outline order (' + order + ')');
+      ok(await page.evaluate(() => document.querySelectorAll('#sceneRail .dot.started').length === 2), 'started scenes are filled in');
+      await page.click('#sceneRail .dot:nth-child(3)'); await page.waitForTimeout(400);
+      ok(await page.evaluate(() => window.QuireHost.caretBlock() === 1), 'clicking a started scene goes to where it begins');
+      await page.hover('#sceneRail .dot:nth-child(4)'); await page.waitForTimeout(150);
+      ok(await page.evaluate(() => !document.querySelector('#sceneTip').hidden && /First turning point/.test(document.querySelector('#sceneTip').textContent)), 'hovering a dot shows the scene');
+      ok(await page.evaluate(() => !/data-sc/.test(window.Scenes ? JSON.stringify(window.DocFmt.toMarkdown ? window.DocFmt.toMarkdown(window.QuireHost.doc(), {}) : '') : '')), 'scene marks do not appear in an export');
+      await page.evaluate(() => document.querySelector('[data-pref=sceneRail]').click()); await page.waitForTimeout(250);
+      ok(await page.evaluate(() => document.querySelector('#sceneRail').hidden), 'the dots can be switched off in Settings');
+      await page.evaluate(() => document.querySelector('[data-pref=sceneRail]').click()); await page.waitForTimeout(250);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+      // a journal offers prompts
+      await page.keyboard.press('Control+n');
+      await page.waitForSelector('#tplDlg:not([hidden])');
+      await page.click('#tplList button:has-text("Journal")'); await page.waitForTimeout(300);
+      ok(await page.evaluate(() => !document.querySelector('#btnPrompt').hidden && document.querySelector('#sceneRail').hidden), 'a journal offers a prompt and no scene dots');
+      await page.evaluate(() => { document.body.classList.remove('idle'); document.querySelector('#btnPrompt').click(); }); await page.waitForTimeout(200);
+      const p1 = await page.evaluate(() => document.querySelector('#promptText').textContent);
+      await page.click('#promptAnother');
+      ok((await page.evaluate(() => document.querySelector('#promptText').textContent)) !== p1, 'Another gives a different prompt');
+      const p2 = await page.evaluate(() => document.querySelector('#promptText').textContent);
+      await page.click('#promptUse'); await page.waitForTimeout(300);
+      await page.keyboard.type('My answer.');
+      ok(await page.evaluate((t) => { window.QuireHost.snapshot(); const b = window.QuireHost.doc().chapters[0].blocks; return b[0].runs[0].text === t && b[0].runs[0].i === 1 && b[1].runs.map((r) => r.text).join('') === 'My answer.'; }, p2), 'Use it puts the prompt first, in italics, and the caret below it');
+      ok(await page.evaluate(() => document.querySelector('#promptPop').hidden), 'the prompt closes once it is used');
+    }
+    {
       // typing practice: hidden until switched on, then a panel that drills the lit key
       ok(await page.evaluate(() => document.querySelector('#btnPractice').hidden), 'practice button is hidden by default');
       await page.evaluate(() => window.QuireHost.save({ practice: true })); await page.evaluate(() => window.api.getPrefs && 0);

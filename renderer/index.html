@@ -7,6 +7,7 @@
 <title>Quire</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="scenes.css">
 <link rel="stylesheet" href="touch.css">
 </head>
 <body data-font="serif">
@@ -26,6 +27,7 @@
 <header id="topbar" class="chrome" aria-label="Menu">
   <button type="button" id="btnChapters" title="Chapters (Ctrl+Shift+O)">Chapters</button>
   <button type="button" id="btnEntry" title="New entry (Ctrl+Shift+E)" hidden>New entry</button>
+  <button type="button" id="btnPrompt" title="A prompt to start writing" hidden>Prompt</button>
   <span class="sep"></span>
   <button type="button" id="btnNew" class="xtra" title="New (Ctrl+N)">New</button>
   <button type="button" id="btnOpen" title="Open (Ctrl+O)">Open</button>
@@ -115,9 +117,29 @@
   <ol id="chapterList"></ol>
   <p id="bookTotal" class="small" aria-live="polite"></p>
   <button type="button" id="addChapter" class="wide">Add chapter</button>
+  <button type="button" id="scOpen" class="wide" title="Plan the scenes of your book and jump between them" hidden>Scenes</button>
   <button type="button" id="nbOpen" class="wide" title="Notes about the world of your book: places, people, customs. Never exported. (Ctrl+K)">Notebook</button>
   <p class="small" id="outlineHelp">Click a chapter to open it. Chapters become new pages in Word and PDF exports. The # button hides a chapter's page numbers (its pages are still counted); the title page is never numbered or counted.</p>
 </aside>
+
+<!-- Scenes -->
+<aside id="scenes" aria-label="Scenes" hidden>
+  <div class="panel-head"><strong>Scenes</strong><button type="button" id="scClose" aria-label="Close the scenes">Close</button></div>
+  <p class="small" id="scHelp">Plan the scenes of your book in order. A dot for each one appears at the edge of the page: hover it to see the scene, click it to go there or to start writing it in its place. Nothing here is exported.</p>
+  <div id="scList"></div>
+  <button type="button" id="scAdd" class="wide">Add a scene</button>
+  <div id="scTpl">
+    <label class="small" for="scTplSel">Start from an outline</label>
+    <div class="sc-tplrow"><select id="scTplSel" aria-label="An outline to start from"></select><button type="button" id="scTplGo">Add these scenes</button></div>
+    <p class="small" id="scTplDesc"></p>
+  </div>
+</aside>
+<div id="promptPop" role="dialog" aria-label="A prompt to start with" hidden>
+  <p id="promptText"></p>
+  <div class="pp-actions"><button type="button" id="promptUse" class="primary">Use it</button><button type="button" id="promptAnother">Another</button><button type="button" id="promptClose">Close</button></div>
+</div>
+<nav id="sceneRail" aria-label="Scenes" hidden></nav>
+<div id="sceneTip" role="tooltip" hidden></div>
 
 <!-- Notebook -->
 <aside id="notebook" aria-label="Notebook" hidden>
@@ -258,6 +280,7 @@
         <label class="check" data-info="Saving also writes a Word copy (.docx) next to the book. Edit it on your phone in Google Docs; next time Quire shows the changes for you to review before importing them."><input type="checkbox" data-pref="companion"> Keep a Word copy next to the book</label>
         <label class="check" data-info="A short greeting when the app opens and a cheer when you reach your daily goal or a chapter target, at most once a day each."><input type="checkbox" data-pref="friendly"> Friendly messages</label>
         <label class="check" data-info="Pasting keeps bold, italic, underline, headings and quotes, and drops other formatting. Ctrl+Shift+V always pastes plain text."><input type="checkbox" data-pref="richPaste"> Keep bold, italic and headings when pasting</label>
+        <label class="check" data-info="When a book has planned scenes, a column of dots at the edge of the page shows them. Hover a dot to see the scene, click it to go there."><input type="checkbox" data-pref="sceneRail"> Show the scene dots beside the page</label>
         <div class="row"><span>Spellcheck language</span><select id="spellA" aria-label="Spellcheck language"></select></div>
         <div class="row"><span>Also check</span><select id="spellB" aria-label="Second spellcheck language"></select></div>
       </section>
@@ -338,12 +361,16 @@
 <script src="../shared/sun.js"></script>
 <script src="../shared/templates.js"></script>
 <script src="../shared/whatsnew.js"></script>
+<script src="../shared/scenes.js"></script>
+<script src="../shared/journal-prompts.js"></script>
 <script src="../shared/practice-words.js"></script>
 <script src="../shared/practice-core.js"></script>
 <script src="../shared/merge.js"></script>
 <script src="filebrowser.js"></script>
 <script src="app.js"></script>
 <script src="practice.js"></script>
+<script src="scenes.js"></script>
+<script src="prompts.js"></script>
 <script src="touch.js"></script>
 </body>
 </html>

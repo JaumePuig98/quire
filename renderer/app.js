@@ -236,11 +236,16 @@
   }
   function domToBlocks(rootEl) {
     const blocks = [];
+    const sceneIds = new Set((doc && doc.scenes || []).map((x) => x.id)), seenSc = new Set();
     const push = (t, holder) => {
       const runs = [];
       collectRuns(holder, {}, runs);
       while (runs.length && runs[runs.length - 1].text === '\n') runs.pop();
-      blocks.push({ t, runs: D.normalizeRuns(runs) });
+      const b = { t, runs: D.normalizeRuns(runs) };
+      // where a planned scene begins: pressing Enter copies the mark onto the new paragraph, so only the first one counts
+      const sc = holder.dataset && holder.dataset.sc;
+      if (sc && sceneIds.has(sc) && !seenSc.has(sc)) { seenSc.add(sc); b.sc = sc; }
+      blocks.push(b);
     };
     const hasBlockChild = (el) => Array.from(el.children).some((c) => BLOCK.has(c.tagName));
     const walk = (parent, inherited) => {
@@ -281,7 +286,7 @@
         inner += h;
       }
       const cls = D.isCite(b) ? ' class="cite"' : D.isBreak(b) ? ' class="sbreak"' : b.t === 'poem' ? ' class="poem"' : '';
-      return '<' + tag + cls + '>' + (inner || '<br>') + '</' + tag + '>';
+      return '<' + tag + cls + (b.sc ? ' data-sc="' + b.sc + '"' : '') + '>' + (inner || '<br>') + '</' + tag + '>';
     }).join('');
   }
 
@@ -1933,7 +1938,12 @@
     if (!reading) { editor.focus(); placeCaretAtEnd(); kick(true); }
   }
   let memoOpen = null; // the chapter whose note is open in the menu
+  const hostRender = [];
   function renderOutline() {
+    renderOutlineList();
+    hostRender.forEach((f) => { try { f(); } catch (e) { /* a listener must not stop the others */ } });
+  }
+  function renderOutlineList() {
     const ol = $('#chapterList');
     ol.innerHTML = '';
     const order = doc.chapters.map((c, i) => i);
@@ -2661,7 +2671,7 @@
       else if (e.code === 'KeyS') { e.preventDefault(); save('as'); }
       return;
     }
-    if (e.target.closest && e.target.closest('#notebook, .ch-memo, #chapTitle') && k !== 'k' && k !== 's') return; // typing in the notebook is plain typing
+    if (e.target.closest && e.target.closest('#notebook, #scenes, .ch-memo, #chapTitle') && k !== 'k' && k !== 's') return; // typing in the notebook is plain typing
     const shift = e.shiftKey;
     switch (k) {
       case 'k': if (!shift) { e.preventDefault(); nbToggle(); } break;
@@ -3135,7 +3145,7 @@
       $('#exportMenu').hidden = true;
     }
     // the Chapters (or Entries) panel closes when you click out on the page
-    if (!$('#outline').hidden && !e.target.closest('#outline, #notebook, #topbar, .popover, dialog, #modal, #cmpDlg, #fileDlg, #tplDlg, #settings, #notePop, #toast')) closeOutline();
+    if (!$('#outline').hidden && !e.target.closest('#outline, #notebook, #scenes, #sceneRail, #sceneTip, #topbar, .popover, dialog, #modal, #cmpDlg, #fileDlg, #tplDlg, #settings, #notePop, #toast')) closeOutline();
   });
 
   // Settings controls
@@ -3238,6 +3248,30 @@
 
   // what optional modules (the typing practice) may use
   window.QuireHost = {
+    doc: () => doc, kind: () => kindOf(), cur: () => cur, reading: () => reading,
+    markDirty: () => markDirty(), snapshot: () => syncFromDom(), selectChapter: (i) => selectChapter(i),
+    chapterName: (i) => chapterName(doc.chapters[i]) || (unitWord() + ' ' + (i + 1)),
+    onRender: (f) => { hostRender.push(f); },
+    // shows the chapter again after its blocks were changed from outside, with the caret at the start of block bi
+    redraw: (bi) => {
+      renderChapter(); renderOutline(); updateStatus();
+      const el = editor.children[bi] || editor.lastElementChild;
+      if (!el || reading) return;
+      const r = document.createRange(); r.selectNodeContents(el); r.collapse(true);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      editor.focus({ preventScroll: true });
+      const rect = el.getBoundingClientRect();
+      scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + rect.top - viewH() * (prefs.anchor || 68) / 100 * 0.6), behavior: 'smooth' });
+      kick(true);
+    },
+    caretBlock: () => { const sel = getSelection(); if (!sel.rangeCount || !editor.contains(sel.anchorNode)) return -1; let n = sel.anchorNode; while (n && n.parentNode !== editor) n = n.parentNode; return n ? [...editor.children].indexOf(n) : -1; },
+    openBlock: (bi) => {
+      const el = editor.children[bi]; if (!el) return;
+      if (!reading) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); editor.focus({ preventScroll: true }); }
+      const rect = el.getBoundingClientRect();
+      scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + rect.top - viewH() * (prefs.anchor || 68) / 100 * 0.6), behavior: 'smooth' });
+      kick(true);
+    },
     prefs: () => prefs,
     save: (patch) => { Object.assign(prefs, patch); window.api.setPrefs(patch); },
     onPrefs: (f) => { prefListeners.push(f); },

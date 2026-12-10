@@ -20,6 +20,7 @@ html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '<meta h
 html = html.replace('<script src="filebrowser.js"></script>\n', '');
 html = html.replace('<script src="app.js"></script>\n', '');
 html = html.replace('<script src="touch.js"></script>', '');
+html = html.replace(/<link rel="stylesheet" href="scenes.css">\n?/, '').replace(/<script src="scenes.js"><\/script>\n?/, '').replace(/<script src="prompts.js"><\/script>\n?/, '');
 html = html.replace(/<link rel="stylesheet" href="practice.css">\n?/, '').replace(/<script src="(\.\.\/|)(shared\/)?practice[^"]*"><\/script>\n?/g, '');
 const boot = [
   '<script src="shared/prefs.js"></script>',
