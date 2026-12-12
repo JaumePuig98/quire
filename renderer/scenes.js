@@ -118,7 +118,10 @@
       if (placed) sel.title = 'This scene is already written in this chapter';
       sel.addEventListener('change', () => { sc.ch = sel.value; changed(true); });
       bot.appendChild(sel);
-      const up = el('button', '', 'Up'), dn = el('button', '', 'Down'), del = el('button', '', 'Delete');
+      const up = el('button', 'ic'), dn = el('button', 'ic'), del = el('button', 'ic del');
+      const ico = (b, d, tip) => { b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; b.title = tip; };
+      ico(up, 'M8 13V3M3.6 7.4L8 3l4.4 4.4', 'Move scene up'); ico(dn, 'M8 3v10M3.6 8.6L8 13l4.4-4.4', 'Move scene down');
+      ico(del, 'M2.8 4.4h10.4M6.1 4.4V3h3.8v1.4M4.1 4.4l.6 8.1a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.6-8.1M6.8 7v4M9.2 7v4', 'Delete scene');
       [up, dn, del].forEach((b) => { b.type = 'button'; });
       up.disabled = i === 0; dn.disabled = i === scenes().length - 1;
       up.setAttribute('aria-label', 'Move scene ' + (i + 1) + ' up'); dn.setAttribute('aria-label', 'Move scene ' + (i + 1) + ' down'); del.setAttribute('aria-label', 'Delete scene ' + (i + 1));

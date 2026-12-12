@@ -62,7 +62,9 @@
     welcomed = true;
     if (prefs.introSeen === false) { // first install only: one quiet pointer to the settings, never again
       savePrefs({ introSeen: true, lastVersion: appVersion });
-      toast(touchUI ? 'Welcome to Quire. Tap the top of the screen, then More and Settings, to set it up the way you like to write.' : 'Welcome to Quire. When you have a minute, open Settings (Ctrl+,) and set it up the way you like to write.', 9000);
+      toast(touchUI ? 'Welcome to Quire. Tap the top of the screen, then More and Settings, to set it up the way you like to write.' : 'Welcome to Quire. When you have a minute, open Settings (Ctrl+,) and set it up the way you like to write.', 7000);
+      const bye = () => { $('#toast').classList.remove('show'); document.removeEventListener('keydown', bye, true); document.removeEventListener('pointerdown', bye, true); };
+      setTimeout(() => { document.addEventListener('keydown', bye, true); document.addEventListener('pointerdown', bye, true); }, 800); // the first thing you do clears it
       return;
     }
     if (appVersion && prefs.lastVersion !== appVersion) { // after an update: the release note, once
@@ -568,7 +570,7 @@
   window.addEventListener('focus', async () => {
     if (!filePath || conflictOpen || !doc) return;
     if (!(await window.api.docChanged(filePath))) return;
-    if (!dirty) { const r = await window.api.openPath(filePath); await openResult(r); toast('Reloaded: the file was changed outside Quire.'); }
+    if (!dirty) { const r = await window.api.openPath(filePath); await openResult(r); toast('Reloaded, because the file was changed outside Quire.'); }
     else { conflictPaused = false; const how = await resolveConflict(); if (how === 'force') await autosave(); }
   });
   async function autosave() {
@@ -1458,7 +1460,7 @@
     syncFromDom();
     const all = [];
     doc.chapters.forEach((c, ci) => c.blocks.forEach((b, bi) => { if (b.st === 1 || b.st === 2) all.push([ci, bi]); }));
-    if (!all.length) { toast('Nothing is marked as needing work or review'); return; }
+    if (!all.length) { toast('Nothing is marked as needing work or review.'); return; }
     const at = selectedBlocks()[0], bi = at ? [...editor.children].indexOf(at) : -1;
     const after = (p) => p[0] > cur || (p[0] === cur && p[1] > bi), before = (p) => p[0] < cur || (p[0] === cur && p[1] < bi);
     const pick = dir < 0 ? (all.filter(before).pop() || all[all.length - 1]) : (all.find(after) || all[0]);
@@ -1519,13 +1521,13 @@
     return true;
   }
   function addNote() {
-    if (reading) { toast('Switch to writing mode to add notes'); return; }
+    if (reading) { toast('Switch to writing mode to add notes.'); return; }
     const existing = noteAtCaret();
     if (existing) { openNotePop(existing.dataset.note, existing); return; }
     const sel = getSelection();
     if (!sel.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode)) { toast(touchUI ? 'Select some text first, then tap the note button' : 'Select some text first, then press Ctrl+Alt+M'); return; }
     const id = D.uid();
-    if (!wrapSelectionAsNote(id)) { toast('That passage already has a note'); return; }
+    if (!wrapSelectionAsNote(id)) { toast('That passage already has a note.'); return; }
     doc.notes[id] = { text: '', created: D.now() };
     const span = editor.querySelector('.note[data-note="' + id + '"]');
     openNotePop(id, span, true);
@@ -2064,7 +2066,7 @@
       tools.append(wc, cn, nb,
         mk(ICON('M8 13V3M3.6 7.4L8 3l4.4 4.4'), 'Move chapter up', () => moveChapter(i, -1), i === 0),
         mk(ICON('M8 3v10M3.6 8.6L8 13l4.4-4.4'), 'Move chapter down', () => moveChapter(i, 1), i === doc.chapters.length - 1),
-        mk(ICON('M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6'), 'Delete chapter', () => deleteChapter(i), doc.chapters.length < 2));
+        mk(ICON('M2.8 4.4h10.4M6.1 4.4V3h3.8v1.4M4.1 4.4l.6 8.1a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.6-8.1M6.8 7v4M9.2 7v4'), 'Delete chapter', () => deleteChapter(i), doc.chapters.length < 2));
       if (kindOf() === 'journal') {
         nb.remove();
         tools.querySelectorAll('button[title^="Move"]').forEach((b) => b.remove()); // entries stay in the order they were written
@@ -2398,7 +2400,7 @@
           const x = document.createElement('button');
           x.type = 'button'; x.className = 'vdel'; x.textContent = 'Delete'; x.setAttribute('aria-label', 'Delete the version ' + it.name);
           x.addEventListener('click', async () => {
-            const c = await window.api.confirm({ message: 'Delete the version "' + it.name + '"?', detail: 'This cannot be undone.', buttons: ['Delete', 'Cancel'] });
+            const c = await window.api.confirm({ message: 'Delete the version \u201c' + it.name + '\u201d?', detail: 'This cannot be undone.', buttons: ['Delete', 'Cancel'] });
             if (c === 0) { await window.api.versionsDelete(it.file); openVersions(); }
           });
           li.appendChild(x);
@@ -3217,6 +3219,13 @@
   $('#docTitle').addEventListener('input', (e) => { doc.title = e.target.value; markDirty(); updateFileHint(); });
   $('#outlineClose').addEventListener('click', closeOutline);
   $('#addChapter').addEventListener('click', addChapter);
+  // narrow windows: the less used buttons fold into More (the phone layout does the same in touch.js)
+  if (!touchUI) {
+    const more = $('#btnMore'), body = document.body;
+    const fold = (on) => { body.classList.toggle('moreOpen', on); more.setAttribute('aria-expanded', String(on)); };
+    more.addEventListener('click', () => fold(!body.classList.contains('moreOpen')));
+    $$('#topbar .xtra').forEach((b) => b.addEventListener('click', () => fold(false)));
+  }
   $('#modalClose').addEventListener('click', () => { $('#modal').hidden = true; });
   $('#modal').addEventListener('mousedown', (e) => { if (e.target.id === 'modal') $('#modal').hidden = true; });
   $$('#fmtbar button').forEach((b) => {
@@ -3295,7 +3304,7 @@
     const patch = {};
     RESETTABLE.forEach((k) => { if (DEFAULTS[k] !== undefined) patch[k] = DEFAULTS[k]; });
     savePrefs(patch);
-    toast('Settings back to their defaults');
+    toast('Settings are back to their defaults.');
   });
 
   // From the main process
@@ -3330,7 +3339,7 @@
         return;
       } catch (e) { /* fall through to a blank page */ }
     } else if (init.recovery) {
-      try { loadDoc(D.parseDraft(init.recovery), null, { dirty: true }); toast('Restored your unsaved draft'); if (ask) askStart(true); return; } catch (e) { /* ignore */ }
+      try { loadDoc(D.parseDraft(init.recovery), null, { dirty: true }); toast('Restored your unsaved draft.'); if (ask) askStart(true); return; } catch (e) { /* ignore */ }
     }
     loadDoc(D.newDoc(), null);
     if (init.open && init.open.error) window.api.error(init.open.error);

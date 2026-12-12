@@ -308,7 +308,7 @@
   }
   function beginBlock() {
     const text = nextText();
-    if (!text) { H.toast('There is nothing to practise on yet.'); return renderHome(); }
+    if (!text) { H.toast('There is no text to practice with yet.'); return renderHome(); }
     const s = session;
     s.text = text; s.i = 0; s.errors = 0; s.ms = 0; s.last = 0; s.blockKeys = {}; s.partialSaved = 0;
     renderArena();
@@ -530,7 +530,7 @@
   const reset = $('#practiceReset');
   if (reset) reset.addEventListener('click', async () => {
     const i = await window.api.confirm({ message: 'Erase all typing practice progress?', detail: 'This clears your level, your minutes and your streak. It cannot be undone.', buttons: ['Erase', 'Cancel'] });
-    if (i === 0) { H.save({ practiceLevel: 1, practicePass: 0, practiceLog: {}, practiceKeys: {}, practiceIntroSeen: false }); H.toast('Typing practice progress erased'); refreshButton(); }
+    if (i === 0) { H.save({ practiceLevel: 1, practicePass: 0, practiceLog: {}, practiceKeys: {}, practiceIntroSeen: false }); H.toast('Typing practice progress erased.'); refreshButton(); }
   });
   // one reminder a day, when Quire opens
   setTimeout(() => {

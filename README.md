@@ -1,5 +1,7 @@
 # Quire
 
+![Quire](docs/banner.png)
+
 A quiet place to write long things, like books.
 
 The line you are writing stays in one place, low on the screen, like paper feeding through a typewriter. Everything else stays out of the way.

@@ -33,6 +33,15 @@ body.idle #sceneRail{opacity:.14}
 .sc-bot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sc-bot select{flex:1;min-width:110px}
 .sc-row button{font-size:12px;padding:4px 8px}
+.sc-top button:not(.ic){border:1px solid rgb(var(--line));border-radius:7px;height:28px;background:rgb(var(--ink)/.04)}
+.sc-top button:not(.ic):hover{background:rgb(var(--ink)/.09)}
+.sc-row button.ic{width:28px;height:26px;padding:0;justify-content:center}
+.sc-row button.ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sc-row button.ic:disabled{opacity:.35;cursor:default}
+.sc-row button.ic.del{margin-left:auto}
+.sc-row button.ic.del:hover{color:rgb(var(--danger));background:rgb(var(--danger)/.12)}
+#scTplGo{border:1px solid rgb(var(--line));border-radius:8px;height:32px;padding:0 12px;background:rgb(var(--ink)/.04);font-size:12.5px}
+#scTplGo:hover{background:rgb(var(--ink)/.09);border-color:rgb(var(--ink)/.3)}
 .sc-tplrow{display:flex;gap:6px}
 .sc-tplrow select{flex:1;min-width:0}
 #scTpl{border-top:1px solid rgb(var(--line));padding-top:8px}

@@ -174,6 +174,11 @@ body.typing #status,body.typing #saveState{opacity:.55}
   #status{left:20px}
   #saveState{right:20px}
 }
+@media (max-width:760px){
+  body:not(.touch) #btnMore{display:inline-flex}
+  body:not(.touch):not(.moreOpen) #topbar .xtra,body:not(.touch) #btnFind{display:none}
+  body:not(.touch) #btnMore[aria-expanded=true]{background:rgb(var(--ink)/.1)}
+}
 @media (max-width:560px){
   #fmtbar{padding:3px 4px}
   #fmtbar button{padding:0 7px}
@@ -182,7 +187,7 @@ body.typing #status,body.typing #saveState{opacity:.55}
 }
 .popover h2{margin:0 0 10px;font-size:14px}
 #exportMenu .xrow{display:flex;align-items:center;gap:8px;padding:3px 8px;font-size:12.5px}
-#exportMenu .xrow label{width:58px;color:rgb(var(--muted))}
+#exportMenu .xrow label{width:68px;flex:none;white-space:nowrap;color:rgb(var(--muted))}
 #exportMenu .xrow select{flex:1;max-width:none;height:28px}
 #exportMenu button{width:100%;justify-content:space-between;height:34px;padding:0 10px}
 .check{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:12.5px;cursor:pointer}
@@ -229,7 +234,23 @@ button.primary .hint{color:inherit;opacity:.7}
 #chapterList .ch-bar.done i{background:rgb(var(--ink)/.55)}
 #chapterList .ch-tools button{min-width:28px;font-size:14px;line-height:1}
 #chapterList button{height:24px;padding:0 5px;font-size:11.5px}
-button.wide{width:100%;justify-content:center;border:1px dashed rgb(var(--line));height:34px}
+/* the actions under the chapter list: one clear primary, quieter secondaries with an icon each */
+.panel-actions{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.panel-actions .act-row{display:flex;gap:8px}
+.panel-actions .act-row:not(:has(> :not([hidden]))){display:none}
+.panel-actions .act-row button{flex:1}
+button.wide{width:100%;justify-content:center;gap:8px;height:38px;border-radius:9px;border:1px solid rgb(var(--line));background:rgb(var(--ink)/.04);font-size:13px;transition:background .15s,border-color .15s}
+button.wide:hover{background:rgb(var(--ink)/.09);border-color:rgb(var(--ink)/.3)}
+button.wide.add{background:rgb(var(--accent)/.13);border-color:rgb(var(--accent)/.5)}
+button.wide.add:hover{background:rgb(var(--accent)/.22);border-color:rgb(var(--accent)/.8)}
+button.wide::before{content:"";flex:none;width:15px;height:15px;background:currentColor;opacity:.75;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+button.wide.add{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E")}
+#scOpen{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6.5 4h7M6.5 8h7M6.5 12h7'/%3E%3Ccircle cx='3' cy='4' r='.9' fill='black'/%3E%3Ccircle cx='3' cy='8' r='.9' fill='black'/%3E%3Ccircle cx='3' cy='12' r='.9' fill='black'/%3E%3C/svg%3E")}
+#nbOpen{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 2.5h7.8a1.2 1.2 0 0 1 1.2 1.2v9.8H4.7a1.2 1.2 0 0 1-1.2-1.2z'/%3E%3Cpath d='M3.5 11.6a1.2 1.2 0 0 1 1.2-1.2h7.8'/%3E%3C/svg%3E")}
+#mkNext{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3.8 9l4.2 4 4.2-4'/%3E%3C/svg%3E")}
+:root{--danger:176 48 38}
+body.dark{--danger:240 128 112}
+#chapterList .ch-tools button[title^="Delete"]:hover:not(:disabled){color:rgb(var(--danger));background:rgb(var(--danger)/.12)}
 
 #modal{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center}
 .modal-box{width:420px;max-height:70vh;overflow:auto;padding:16px;background:rgb(var(--panel));border:1px solid rgb(var(--line));border-radius:14px}
@@ -571,3 +592,8 @@ body.reading #chapHead{height:14vh;right:300px;padding-bottom:.45em}
 #chapterList .ch-marks span{display:inline-flex;align-items:center;gap:5px}
 #chapterList .ch-marks i{width:8px;height:8px;border-radius:2px;display:inline-block}
 #chapterList .ch-marks .s1 i{background:rgb(var(--mk1))}#chapterList .ch-marks .s2 i{background:rgb(var(--mk2))}#chapterList .ch-marks .s3 i{background:rgb(var(--mk3))}
+
+#exportMenu .xrow .info{width:18px;height:18px;min-width:0;padding:0;justify-content:center;flex:none}
+
+.sgrp{margin:16px 0 4px;font-size:12px;font-weight:600;color:rgb(var(--muted))}
+.sgrp:first-child{margin-top:2px}

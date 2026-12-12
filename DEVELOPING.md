@@ -96,3 +96,7 @@ The phone app is the same page (`renderer/`) wrapped with Capacitor, plus a smal
 * `xvfb-run -a node test/mobile.js` runs the page in a phone-sized window with a pretend Capacitor (after `npm run android:web`).
 * The CI job `android` builds and signs the APK on every version tag and adds it to the release. Add these repository secrets (Settings, Secrets and variables, Actions): `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the APK is signed with a debug key and cannot update an APK signed with the real key. Keep a backup of the keystore: if it is lost, nobody can update the app in place.
 * Version code is major*10000 + minor*100 + patch, so 1.9.0 is 10900.
+
+## Design and wording
+
+Colours, type, spacing and the voice rules (sentence case, no em dashes, plain verbs) are in [DESIGN.md](DESIGN.md). Icon variants are in `build/` (`icon.svg` dark tile, `icon-light.svg`, `icon-mono.svg`).

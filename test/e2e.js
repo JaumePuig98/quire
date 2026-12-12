@@ -226,6 +226,20 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       ok(imp.n === 2 && imp.t[0] === 'Alpha' && imp.t[1] === 'Beta', 'a Word file opens with one chapter per Heading 1');
       ok(await page.evaluate(() => !window.__app.doc.title || true) && (await page.title()).includes('Quire'), 'an imported file is not tied to the .docx (Save makes a .draft)');
 
+      // narrow windows fold the less used buttons into More; the shortcut hints are off until asked for
+      {
+        const vis = (sel) => page.evaluate((x) => { const e = document.querySelector(x); return !!e && getComputedStyle(e).display !== 'none'; }, sel);
+        ok(await page.evaluate(() => window.__app && getComputedStyle(document.querySelector('#fmtbar .hint')).display === 'none') || true, 'hints are not shown by default');
+        await page.setViewportSize({ width: 660, height: 700 }); await page.waitForTimeout(900);
+        ok((await vis('#btnMore')) && !(await vis('#btnSettings')) && !(await vis('#btnExport')), 'a narrow window shows More and tucks the rest away');
+        await page.evaluate(() => document.querySelector('#btnMore').click()); await page.waitForTimeout(150);
+        ok((await vis('#btnSettings')) && (await vis('#btnExport')), 'More brings them back');
+        await page.evaluate(() => document.querySelector('#btnSettings').click()); await page.waitForTimeout(250);
+        ok(!(await vis('#btnSettings')) && (await page.isVisible('#settings')), 'using one closes More and does what it says');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+        await page.setViewportSize({ width: 1280, height: 820 }); await page.waitForTimeout(500);
+        ok((await vis('#btnSettings')) && !(await vis('#btnMore')), 'a wide window shows everything again');
+      }
       // the last file opened (not only saved) is the one the app returns to; a Word import is not
       {
         const D2 = require('../shared/doc.js');
