@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="tour.css">
 <link rel="stylesheet" href="touch.css">
 </head>
 <body data-font="serif">
@@ -296,6 +297,7 @@
       </section>
       <section data-secpane="about" hidden>
         <p class="aboutline"><strong>Quire</strong> <span id="aboutVersion"></span> <span class="hint" id="aboutKind"></span></p>
+        <div class="row"><button type="button" id="tourBtn" title="A short walkthrough of what Quire can do (F1)">Take the tour</button></div>
         <p class="small" id="updateStatus" role="status" aria-live="polite"></p>
         <div class="row"><button type="button" id="diagBtn" title="Copies version, system and update log details to the clipboard, to paste into a bug report">Copy diagnostics</button><button type="button" id="updateCheck">Check for updates</button><button type="button" id="updateInstall" class="primary" hidden>Restart and install</button></div>
         <label class="check" data-info="Looks for a newer version when the app starts and every few hours, downloads it quietly and installs it when you close the app. Installed version only, not the portable files."><input type="checkbox" data-pref="autoUpdate"> Check for updates automatically</label>
@@ -303,7 +305,7 @@
       </section>
       </div>
     </div>
-    <p class="small st-keys">Ctrl+Alt+M note &middot; Ctrl+Shift+O chapters &middot; Ctrl+J next placeholder<br>Ctrl+M mark paragraph &middot; Ctrl+Shift+M next marked &middot; Ctrl+Shift+T sprint &middot; Win+H dictate &middot; F11 full screen</p>
+    <p class="small st-keys">Ctrl+Alt+M note &middot; Ctrl+Shift+O chapters &middot; Ctrl+J next placeholder<br>Ctrl+M mark paragraph &middot; Ctrl+Shift+M next marked &middot; Ctrl+Shift+T sprint &middot; Win+H dictate &middot; F1 tour &middot; F11 full screen</p>
   </div>
 </div>
 
@@ -381,6 +383,7 @@
 <script src="practice.js"></script>
 <script src="scenes.js"></script>
 <script src="prompts.js"></script>
+<script src="tour.js"></script>
 <script src="touch.js"></script>
 </body>
 </html>

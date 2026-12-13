@@ -62,7 +62,7 @@
     welcomed = true;
     if (prefs.introSeen === false) { // first install only: one quiet pointer to the settings, never again
       savePrefs({ introSeen: true, lastVersion: appVersion });
-      toast(touchUI ? 'Welcome to Quire. Tap the top of the screen, then More and Settings, to set it up the way you like to write.' : 'Welcome to Quire. When you have a minute, open Settings (Ctrl+,) and set it up the way you like to write.', 7000);
+      toast(touchUI ? 'Welcome to Quire. Tap the top of the screen, then More and Settings, to set it up. About has a short tour.' : 'Welcome to Quire. Press F1 for a short tour, or open Settings (Ctrl+,) to set it up the way you like to write.', 7000);
       const bye = () => { $('#toast').classList.remove('show'); document.removeEventListener('keydown', bye, true); document.removeEventListener('pointerdown', bye, true); };
       setTimeout(() => { document.addEventListener('keydown', bye, true); document.addEventListener('pointerdown', bye, true); }, 800); // the first thing you do clears it
       return;

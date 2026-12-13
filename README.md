@@ -51,6 +51,10 @@ The installed version checks for a new release when it starts and every few hour
 
 You can also drag a file onto the window to open it.
 
+## Take the tour
+
+Quire has a short walkthrough that never starts by itself. Press **F1**, or open Settings, then About, then **Take the tour**. It covers the page, the top bar, formatting, chapters, notes and marks, finding your way around, themes and reading, history and export, in ten steps. The card floats at the bottom and does not block the page, so you can use the real buttons while it is open. It never types or deletes anything for you.
+
 ## Shortcuts
 
 | Action | Shortcut |
@@ -75,6 +79,7 @@ You can also drag a file onto the window to open it.
 | Export | Ctrl+E |
 | Show or hide the formatting bar | Ctrl+/ |
 | Settings | Ctrl+, |
+| Tour of Quire | F1 |
 | Full screen | F11 |
 | Open the top bar with the keyboard | F10 |
 

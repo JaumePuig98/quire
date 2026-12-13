@@ -226,6 +226,38 @@ const body = (a) => a.doc.chapters[a.cur].blocks.map((b) => b.runs.map((r) => r.
       ok(imp.n === 2 && imp.t[0] === 'Alpha' && imp.t[1] === 'Beta', 'a Word file opens with one chapter per Heading 1');
       ok(await page.evaluate(() => !window.__app.doc.title || true) && (await page.title()).includes('Quire'), 'an imported file is not tied to the .docx (Save makes a .draft)');
 
+      // the tour: never starts by itself, F1 opens it, ten steps, leaves the writing alone
+      {
+        const tv = () => page.evaluate(() => !!document.querySelector('#tour') && !document.querySelector('#tour').hidden);
+        const before = await page.evaluate(() => document.querySelector('#editor').innerText);
+        ok(!(await tv()), 'the tour does not start on its own');
+        await page.evaluate(() => document.querySelector('#editor').focus());
+        await page.keyboard.press('F1'); await page.waitForTimeout(200);
+        ok(await tv(), 'F1 opens the tour');
+        const n = await page.evaluate(() => window.QuireTour.steps);
+        ok(n === 10, 'the tour has ten steps (' + n + ')');
+        const titles = [];
+        for (let k = 0; k < n; k++) {
+          titles.push(await page.evaluate(() => document.querySelector('#tourTitle').textContent.trim()));
+          const txt = await page.evaluate(() => document.querySelector('#tourText').textContent.trim().length);
+          ok(txt > 40, 'tour step ' + (k + 1) + ' has text');
+          if (k === 4) { ok(await page.isVisible('#tourTry'), 'a step offers a Try button'); await page.evaluate(() => document.querySelector('#tourTry').click()); await page.waitForTimeout(250); await page.evaluate(() => document.querySelector('#btnChapters').click()); await page.waitForTimeout(250); }
+          if (k < n - 1) { await page.evaluate(() => document.querySelector('#tourNext').click()); await page.waitForTimeout(80); }
+        }
+        ok(new Set(titles).size === n && titles.every(Boolean), 'every step has its own title');
+        ok((await page.textContent('#tourNext')) === 'Done', 'the last step says Done');
+        await page.evaluate(() => document.querySelector('#tourBack').click()); await page.waitForTimeout(80);
+        ok((await page.textContent('#tourStep')).includes('9 of 10'), 'Back goes one step back');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+        ok(!(await tv()), 'Esc closes the tour');
+        ok((await page.evaluate(() => document.querySelector('#editor').innerText)) === before, 'the tour left the writing alone');
+        await page.evaluate(() => document.querySelector('#btnSettings').click()); await page.waitForTimeout(200);
+        await page.evaluate(() => document.querySelector('#settings [data-sec=about]').click());
+        await page.evaluate(() => document.querySelector('#tourBtn').click()); await page.waitForTimeout(250);
+        ok((await tv()) && !(await page.isVisible('#settings')), 'Settings, About, Take the tour opens it and steps out of the way');
+        await page.evaluate(() => document.querySelector('#tourClose').click()); await page.waitForTimeout(150);
+        ok(!(await tv()), 'Close ends the tour');
+      }
       // narrow windows fold the less used buttons into More; the shortcut hints are off until asked for
       {
         const vis = (sel) => page.evaluate((x) => { const e = document.querySelector(x); return !!e && getComputedStyle(e).display !== 'none'; }, sel);

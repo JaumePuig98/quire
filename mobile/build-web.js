@@ -7,7 +7,7 @@ fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(path.join(www, 'shared'), { recursive: true });
 const cp = (a, b) => fs.cpSync(path.join(root, a), path.join(www, b), { recursive: true });
 
-for (const f of ['app.js', 'style.css', 'touch.css', 'touch.js', 'icon.png']) cp('renderer/' + f, f);
+for (const f of ['app.js', 'style.css', 'touch.css', 'touch.js', 'tour.js', 'tour.css', 'icon.png']) cp('renderer/' + f, f);
 cp('renderer/fonts', 'fonts');
 for (const f of fs.readdirSync(path.join(root, 'shared'))) if (!/^practice-/.test(f)) cp('shared/' + f, 'shared/' + f); // the typing practice is a desktop keyboard thing
 cp('mobile/platform.js', 'platform.js');
