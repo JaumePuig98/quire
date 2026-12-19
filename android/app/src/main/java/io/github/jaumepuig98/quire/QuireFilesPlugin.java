@@ -267,6 +267,14 @@ public class QuireFilesPlugin extends Plugin {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getContext().getPackageManager().canRequestPackageInstalls();
     }
 
+    /** True when Android lets Quire install updates (the "install unknown apps" switch for Quire is on). */
+    @PluginMethod
+    public void canInstallUpdates(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("allowed", canInstall());
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void downloadUpdate(PluginCall call) {
         final String url = call.getString("url", "");

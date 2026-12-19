@@ -94,3 +94,7 @@ body.touch #topbar>*{order:1}
 body.touch #topbar>.xtra{order:2}
 body.touch .st-keys{display:none}
 body.touch #btnPractice,body.touch [data-sec=practice],body.touch [data-secpane=practice]{display:none!important}
+
+/* an update is waiting: a small dot on More, and on Settings once More is open */
+body.touch.upd #btnMore,body.touch.upd #btnSettings{position:relative}
+body.touch.upd #btnMore::after,body.touch.upd #btnSettings::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:rgb(var(--accent))}

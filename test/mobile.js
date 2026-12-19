@@ -16,6 +16,13 @@ const ok = (c, m) => { if (c) console.log('ok   ' + m); else { failed++; console
     await page.waitForTimeout(300);
     ok(await page.evaluate(() => document.body.classList.contains('touch')), 'phone layout is on');
     ok(await page.evaluate(() => window.api.appInfo().then((i) => i.kind === 'android')), 'app reports Android');
+    // the tour works on the phone, with the phone wording and no shortcut chips
+    ok(await page.evaluate(() => !!window.QuireTour && window.QuireTour.steps === 10), 'the tour is loaded on the phone');
+    await page.evaluate(() => window.QuireTour.start()); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => !document.querySelector('#tour').hidden && document.querySelector('#tourKeys').hidden), 'the tour opens without shortcut chips');
+    await page.evaluate(() => { for (let k = 0; k < 2; k++) document.querySelector('#tourNext').click(); });
+    ok(await page.evaluate(() => /Tap the top of the screen/.test(document.querySelector('#tourText').textContent)), 'the phone wording is used');
+    await page.evaluate(() => window.QuireTour.close());
 
     // open a file from "Drive", edit it, save in place
     const d = D.newDoc(); d.chapters[0].blocks = [{ t: 'p', runs: [{ text: 'Hello from the cloud.' }] }];
@@ -47,8 +54,20 @@ const ok = (c, m) => { if (c) console.log('ok   ' + m); else { failed++; console
     // update flow
     const st = await page.evaluate(() => window.api.updateCheck());
     ok(st.status === 'available' && st.version === '1.2.0', 'finds the newer release');
+    // a failed download says so and can be tried again
+    await page.evaluate(() => { __mock.state.failDownload = true; });
     await page.evaluate(() => window.api.updateInstall());
-    ok(await page.evaluate(() => __mock.state.downloads === 1 && __mock.state.installs === 1), 'downloads then opens the installer');
+    const failed1 = await page.evaluate(() => window.api.appInfo().then((i) => i.update));
+    ok(failed1.status === 'error' && failed1.stage === 'install' && /503/.test(failed1.message), 'a failed download is reported as a download problem');
+    await page.evaluate(() => { __mock.state.failDownload = false; __mock.state.permission = false; });
+    await page.evaluate(() => window.api.updateInstall());
+    ok((await page.evaluate(() => window.api.appInfo().then((i) => i.update.status))) === 'needsPermission', 'asks for the install permission first');
+    // back from Android's settings with the switch on: it carries on by itself
+    await page.evaluate(() => { __mock.state.permission = true; document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForFunction(() => __mock.state.installs >= 1, null, { timeout: 5000 });
+    ok(await page.evaluate(() => __mock.state.downloads === 1 && __mock.state.installs === 1), 'coming back with the permission on downloads and opens the installer without another tap');
+    await page.evaluate(() => window.api.updateInstall());
+    ok(await page.evaluate(() => __mock.state.downloads === 1 && __mock.state.installs >= 1), 'a downloaded update is not downloaded twice');
     await page.evaluate(() => { __mock.state.permission = false; });
     const again = await page.evaluate(async () => { const a = await window.api.updateCheck(); return a; });
     ok(again.status === 'available' || again.status === 'ready', 'update stays offered');

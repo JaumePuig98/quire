@@ -1974,7 +1974,7 @@
     if (b) b.textContent = 'Listen';
   }
   function speakStart() {
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') { toast('This computer has no speech voices to read with.', 3600); return; }
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') { toast('This device has no speech voices to read with.', 3600); return; }
     const items = Array.prototype.filter.call(editor.children, (el) => el.textContent.trim());
     if (!items.length) return;
     // start where you are reading: the first paragraph that is still on screen
@@ -3126,7 +3126,7 @@
     } catch (e) { /* the list is optional */ }
   }
   loadSpellLangs();
-  window.api.onUpdateReady((v) => toast(touchUI ? 'Quire ' + (v || '') + ' is available. Settings, About has the Install button.' : 'Version ' + (v || '') + ' is ready. It installs when you close Quire.'));
+  window.api.onUpdateReady((v) => toast(touchUI ? 'Quire ' + (v || '') + ' is available. Open More, then Settings, then About to install it.' : 'Version ' + (v || '') + ' is ready. It installs when you close Quire.', touchUI ? 9000 : undefined));
   // Settings, About: the version, whether this copy updates itself, and a button to check now
   const KIND_TEXT = { installed: 'installed version', portable: 'portable version', dev: 'development run', android: 'Android version' };
   function showUpdate(st, kind) {
@@ -3142,12 +3142,13 @@
     else if (st.status === 'available') t = 'Version ' + (st.version || '') + ' is available.';
     else if (st.status === 'needsPermission') t = 'Allow Quire to install updates in the settings that open, then come back and tap Install again.';
     else if (st.status === 'current') t = 'You are up to date' + (st.checked ? ' (checked ' + new Date(st.checked).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '') + '.';
+    else if (st.status === 'error' && st.stage === 'install') t = 'Could not download or install version ' + (st.version || '') + (st.message ? ' (' + st.message + ')' : '') + '. Tap the button to try again.';
     else if (st.status === 'error') t = 'Could not check for updates' + (st.message ? ' (' + st.message + ')' : '') + '. Quire works offline and tries again later. You can also get the newest version from the link below.';
     else t = 'Quire checks when it starts and every few hours while it is open.';
     el.textContent = t;
     const canCheck = k === 'installed' || k === 'android';
     chk.hidden = !canCheck; chk.disabled = st.status === 'checking' || st.status === 'downloading' || st.status === 'ready';
-    inst.hidden = !(canCheck && (st.status === 'ready' || (k === 'android' && (st.status === 'available' || st.status === 'needsPermission'))));
+    inst.hidden = !(canCheck && (st.status === 'ready' || (k === 'android' && (st.status === 'available' || st.status === 'needsPermission' || (st.status === 'error' && st.stage === 'install')))));
     inst.textContent = k === 'android' ? (st.status === 'ready' ? 'Install' : 'Download and install') : 'Restart and install';
   }
   let aboutKind = 'installed';
@@ -3159,7 +3160,7 @@
     $('#reportLink').href = 'https://github.com/JaumePuig98/quire/issues/new?body=' + encodeURIComponent('Quire ' + i.version + (KIND_TEXT[i.kind] ? ' (' + KIND_TEXT[i.kind] + ')' : '') + ', ' + plat + '\n\nWhat happened:\n\n\nWhat I expected:\n');
     showUpdate(i.update || { status: 'idle' }, i.kind);
   }).catch(() => {});
-  window.api.onUpdateState((st) => showUpdate(st));
+  window.api.onUpdateState((st) => { showUpdate(st); document.body.classList.toggle('upd', st.status === 'available' || st.status === 'ready' || st.status === 'needsPermission'); });
   // The button shows whether full screen is on: highlighted, and it offers the way out.
   function showFull(on) {
     const b = $('#btnFull');

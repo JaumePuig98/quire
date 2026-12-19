@@ -16,6 +16,7 @@
     '1.8.0': 'New in 1.8: the chapter title now shows above your text, one name shared with the chapter menu, and every chapter can have a private note in the menu. Notes are never exported or counted.',
     '1.12.0': 'New in 1.12: plan the scenes of a book and see them as dots beside the page, click one to start writing it in its place. Journals get prompts for days you do not know where to begin.',
   '1.14.0': 'New: a short tour of Quire. Press F1, or open Settings, About, Take the tour. It never starts by itself and never changes your writing.',
+  '1.14.1': 'Android: the tour now opens on the phone, a waiting update shows a dot on More and Settings, and the install carries on by itself after you allow it.',
   '1.13.2': 'Quieter by default: no shortcut hints on the formatting bar, a grouped General settings page, and a More menu in narrow windows.',
   '1.13.1': 'A tidier Chapters panel: clearer Add chapter, Scenes and Notebook buttons, and a bin icon to delete. Scene buttons are icons too, and the Export options line up.',
   '1.13.0': 'New in 1.13: Ctrl+M marks a paragraph as needs work, needs review or done, shown as a quiet bar in the margin. Ctrl+Shift+M finds the next one. Quire also reopens the last file you opened.',

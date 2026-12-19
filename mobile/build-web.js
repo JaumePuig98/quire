@@ -19,7 +19,7 @@ html = html.replace(/\.\.\/shared\//g, 'shared/');
 html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\'; connect-src \'self\' https://api.github.com">');
 html = html.replace('<script src="filebrowser.js"></script>\n', '');
 html = html.replace('<script src="app.js"></script>\n', '');
-html = html.replace('<script src="touch.js"></script>', '');
+html = html.replace('<script src="touch.js"></script>', '').replace('<script src="tour.js"></script>\n', '').replace('<script src="tour.js"></script>', '');
 html = html.replace(/<link rel="stylesheet" href="scenes.css">\n?/, '').replace(/<script src="scenes.js"><\/script>\n?/, '').replace(/<script src="prompts.js"><\/script>\n?/, '');
 html = html.replace(/<link rel="stylesheet" href="practice.css">\n?/, '').replace(/<script src="(\.\.\/|)(shared\/)?practice[^"]*"><\/script>\n?/g, '');
 const boot = [
@@ -33,7 +33,7 @@ fs.writeFileSync(path.join(www, 'index.html'), html);
 // the app starts only after the platform has read its files and settings (the page asks for them synchronously)
 fs.writeFileSync(path.join(www, 'boot.js'), `(function(){
   var load = function (src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error(src)); }; document.body.appendChild(s); }); };
-  window.QuirePlatform.ready.then(function () { return load('app.js'); }).then(function () { return load('touch.js'); }).then(function () { window.dispatchEvent(new Event('quire:ready')); })
+  window.QuirePlatform.ready.then(function () { return load('app.js'); }).then(function () { return load('tour.js'); }).then(function () { return load('touch.js'); }).then(function () { window.dispatchEvent(new Event('quire:ready')); })
     .catch(function (e) { document.body.insertAdjacentHTML('beforeend', '<pre style="padding:20px;white-space:pre-wrap">Quire could not start: ' + String(e && e.message || e).replace(/</g, '&lt;') + '</pre>'); });
 })();
 `);

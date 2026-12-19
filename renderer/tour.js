@@ -5,7 +5,7 @@
   const H = window.QuireHost;
   if (!H) return;
   const $ = (s) => document.querySelector(s);
-  const touch = document.body.classList.contains('touch');
+  const isTouch = () => document.body.classList.contains('touch');
 
   // tiny drawings: shapes use the theme colours through CSS classes
   const svg = (inner) => '<svg viewBox="0 0 220 76" aria-hidden="true" focusable="false">' + inner + '</svg>';
@@ -55,7 +55,7 @@
       text: 'Do not know a name or a fact? Type TK or [[what you need]], keep writing, and jump back with Ctrl+J.\nFind and replace is Ctrl+F and Ctrl+H. A sprint (Ctrl+Shift+T) gives you a timed burst with no countdown until the last minute.',
       touch: 'Do not know a name or a fact? Type TK or [[what you need]] and keep writing. Find and replace is under More.',
       keys: ['Ctrl+J next placeholder', 'Ctrl+F find', 'Ctrl+H replace', 'Ctrl+Shift+T sprint'],
-      tryLabel: 'Open Find', tryDo: () => { const b = $('#btnFind'); if (b && b.offsetParent) b.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true, cancelable: true })); } },
+      tryLabel: 'Open Find', tryDo: () => { const b = $('#btnFind'); if (b && (isTouch() || b.offsetParent)) b.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true, cancelable: true })); } },
     { id: 'look', art: 'look', title: 'Make it yours, and read it back',
       text: 'Settings has light, dark and an Evening theme that turns dark at sunset, three fonts, and control over size, width and spacing.\nThe Mode menu switches between Writing, Review (typos and notes stand out) and Reading, which can read the chapter aloud with Listen. Hearing it is a good way to catch what your eyes skip.',
       touch: 'Settings has themes, fonts, size and spacing. The Mode menu switches between Writing, Review and Reading, which can read the chapter aloud with Listen.',
@@ -98,9 +98,9 @@
     $('#tourStep').textContent = 'Step ' + (idx + 1) + ' of ' + STEPS.length;
     $('#tourTitle').textContent = s.title;
     const t = $('#tourText'); t.textContent = '';
-    (touch && s.touch ? s.touch : s.text).split('\n').forEach((p) => { const el = document.createElement('p'); el.textContent = p; t.appendChild(el); });
-    const k = $('#tourKeys'); k.textContent = ''; k.hidden = touch || !s.keys.length;
-    if (!touch) s.keys.forEach((x) => { const sp = document.createElement('span'); sp.textContent = x; k.appendChild(sp); });
+    (isTouch() && s.touch ? s.touch : s.text).split('\n').forEach((p) => { const el = document.createElement('p'); el.textContent = p; t.appendChild(el); });
+    const k = $('#tourKeys'); k.textContent = ''; k.hidden = isTouch() || !s.keys.length;
+    if (!isTouch()) s.keys.forEach((x) => { const sp = document.createElement('span'); sp.textContent = x; k.appendChild(sp); });
     $('#tourProg').style.width = Math.round(((idx + 1) / STEPS.length) * 100) + '%';
     const tr = $('#tourTry'); tr.hidden = !s.tryLabel; tr.textContent = s.tryLabel || '';
     $('#tourBack').disabled = idx === 0;

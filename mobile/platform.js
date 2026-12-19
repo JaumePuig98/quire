@@ -233,9 +233,14 @@
       await Files.installUpdate();
       return true;
     } catch (e) {
-      push({ status: 'error', message: String((e && e.message) || e).slice(0, 120) });
+      push({ status: 'error', stage: 'install', version: updateInfo.version, message: String((e && e.message) || e).slice(0, 120) });
       return false;
     }
+  }
+  // back from Android's "install unknown apps" screen with the switch on: carry on without another tap
+  async function resumeAfterPermission() {
+    if (updateState.status !== 'needsPermission' || !updateInfo) return;
+    try { const r = await Files.canInstallUpdates(); if (r && r.allowed) installUpdate(); } catch (e) { /* an older build: the button still works */ }
   }
 
   /* ---------- the window.api the page expects ---------- */
@@ -380,7 +385,7 @@
     try { Files.addListener('openFile', (f) => openFromIntent(f)); } catch (e) { /* no listener support */ }
     try { Files.addListener('updateProgress', (p) => { if (updateState.status === 'downloading') push({ status: 'downloading', version: updateState.version, percent: p.percent }); }); } catch (e) { /* no listener support */ }
     const toBackground = () => { try { const a = window.__app; if (a && a.dirty) a.autosave(); } catch (e) { /* nothing to save */ } };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) toBackground(); else window.dispatchEvent(new Event('focus')); }); // leaving: save; back in the app: look for changes made elsewhere
+    document.addEventListener('visibilitychange', () => { if (document.hidden) toBackground(); else { window.dispatchEvent(new Event('focus')); resumeAfterPermission(); } }); // leaving: save; back in the app: look for changes made elsewhere
     window.addEventListener('pagehide', toBackground);
     if (AppPlugin) AppPlugin.addListener('appStateChange', (st) => { if (st && st.isActive === false) toBackground(); });
     setTimeout(() => { if (prefs.autoUpdate !== false) checkUpdate(false); }, 8000);
